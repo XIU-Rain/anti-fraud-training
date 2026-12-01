@@ -159,3 +159,38 @@ def add_user(nickname):
         user_id = cur.lastrowid
     conn.close()
     return user_id
+
+
+def get_or_create_user(nickname):
+    """按昵称查找用户；不存在时才创建。"""
+    conn = get_conn()
+
+    row = conn.execute(
+        "SELECT id FROM users WHERE nickname = ? ORDER BY id DESC LIMIT 1",
+        (nickname,)
+    ).fetchone()
+
+    if row is not None:
+        user_id = row["id"]
+    else:
+        with conn:
+            cur = conn.execute(
+                "INSERT INTO users (nickname, created_at) VALUES (?, ?)",
+                (nickname, _now())
+            )
+            user_id = cur.lastrowid
+
+    conn.close()
+    return user_id
+
+
+def end_session(session_id):
+    """结束训练会话，记录结束时间。"""
+    conn = get_conn()
+    with conn:
+        conn.execute(
+            "UPDATE sessions SET ended_at = ? WHERE id = ?",
+            (_now(), session_id)
+        )
+    conn.close()
+

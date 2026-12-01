@@ -91,9 +91,47 @@ def _get_client(api_key: str, base_url: str) -> OpenAI:
     )
 
 
+
 def _build_messages(
-    user_message: str, history: list[dict[str, str]] | None
+    user_message: str,
+    history: list[dict[str, str]] | None,
+    system_prompt: str | None = None,
 ) -> list[dict[str, str]]:
+    """组装 messages：系统提示词 + 历史消息 + 当前用户消息。"""
+    if not isinstance(user_message, str) or not user_message.strip():
+        raise LLMError("user_message 不能为空，请传入当前用户消息字符串")
+
+    messages: list[dict[str, str]] = []
+
+    if system_prompt is not None:
+        if not isinstance(system_prompt, str) or not system_prompt.strip():
+            raise LLMError("system_prompt 必须是非空字符串或 None")
+        messages.append({
+            "role": "system",
+            "content": system_prompt
+        })
+
+    if history is not None:
+        if not isinstance(history, list):
+            raise LLMError("history 必须是消息列表或 None")
+        for index, item in enumerate(history, start=1):
+            if not isinstance(item, dict):
+                raise LLMError(
+                    f'history 第 {index} 条格式不正确，应为 {{"role": ..., "content": ...}}'
+                )
+            role = item.get("role")
+            content = item.get("content")
+            if role not in _ALLOWED_ROLES:
+                raise LLMError(
+                    f"history 第 {index} 条 role 不合法：只允许 user 或 assistant"
+                )
+            if not isinstance(content, str):
+                raise LLMError(f"history 第 {index} 条 content 必须是字符串")
+            messages.append({"role": role, "content": content})
+
+    messages.append({"role": "user", "content": user_message})
+    return messages
+
     """按约定组装 messages：history 在前，当前用户消息在最后。"""
     if not isinstance(user_message, str) or not user_message.strip():
         raise LLMError("user_message 不能为空，请传入当前用户消息字符串")
@@ -127,6 +165,7 @@ def chat(
     temperature: float = 0.7,
     max_tokens: int = 800,
     json_mode: bool = False,
+    system_prompt: str | None = None,
 ) -> str:
     """调用 chat.completions，返回 assistant 文本。
 
@@ -140,7 +179,7 @@ def chat(
     异常：
         LLMError: 配置缺失、鉴权失败、超时/网络错误重试耗尽、返回为空等。
     """
-    messages = _build_messages(user_message, history)
+    messages = _build_messages(user_message, history, system_prompt)
     api_key, base_url, model = _load_config()
     client = _get_client(api_key, base_url)
 
