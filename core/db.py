@@ -159,3 +159,35 @@ def add_user(nickname):
         user_id = cur.lastrowid
     conn.close()
     return user_id
+
+def get_recent_sessions(user_id, limit=5):
+    """获取指定用户最近的会话，按开始时间倒序。"""
+    conn = get_conn()
+    rows = conn.execute(
+        "SELECT * FROM sessions WHERE user_id = ? ORDER BY started_at DESC LIMIT ?",
+        (user_id, limit)
+    ).fetchall()
+    conn.close()
+    return [dict(r) for r in rows]
+
+
+def get_session_messages(session_id):
+    """获取指定会话的全部消息，按 id 升序。"""
+    conn = get_conn()
+    rows = conn.execute(
+        "SELECT * FROM messages WHERE session_id = ? ORDER BY id",
+        (session_id,)
+    ).fetchall()
+    conn.close()
+    return [dict(r) for r in rows]
+
+
+def count_sessions_by_scenario():
+    """按场景统计会话数量。"""
+    conn = get_conn()
+    rows = conn.execute(
+        "SELECT scenario_id, COUNT(*) AS session_count FROM sessions GROUP BY scenario_id"
+    ).fetchall()
+    conn.close()
+    return [dict(r) for r in rows]
+
