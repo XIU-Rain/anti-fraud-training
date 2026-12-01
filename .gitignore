@@ -227,3 +227,6 @@ __marimo__/
 !.env.example
 *.db
 .DS_Store
+
+# 本机测试记录（结果贴 PR 描述，不入库）
+docs/test_record.json

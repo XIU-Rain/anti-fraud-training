@@ -1,26 +1,19 @@
-# 验诈局 · LLM 适配层（D1-B）
+# 验诈局 · LLM 适配层（B · D2 版）
 
-给 Streamlit 页面提供**唯一**的大模型调用入口：`core/llm.py` 里的 `chat()`。
-页面不用关心 Key 从哪来、超时怎么办、报错怎么翻译成人话。
+给 Streamlit 页面提供**唯一**的大模型调用入口：`core/llm.py` 的 `chat()`。
+页面不用关心 Key 从哪来、历史多长、超时怎么办、报错怎么翻译成人话。
 
-D1 关卡对应关系：能发一条消息 → `scripts/test_llm.py` 打印 `reply=pong`；密钥不入库 → `.env` 已被 `.gitignore` 忽略。
+## 环境要求
 
-## 环境检查
-
-```powershell
-python --version    # 需要 3.11+
-git --version
-```
+- Windows + PowerShell
+- Python 3.11 以上（命令用 `python`，不要用 `python3`；装包用 `python -m pip`）
 
 ## 安装
 
 ```powershell
 python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
-
-> 如果 PowerShell 禁止激活脚本，先执行 `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`；也可以不激活，直接用 `.\.venv\Scripts\python.exe -m pip install -r requirements.txt`。
 
 ## 配置
 
@@ -31,80 +24,83 @@ notepad .env
 
 | 变量 | 说明 | 示例 |
 |---|---|---|
-| `LLM_API_KEY` | 你的 Key，只填在 `.env` | `sk-...` |
-| `LLM_BASE_URL` | OpenAI 兼容接口地址，通常带 `/v1` | `https://api.deepseek.com/v1` |
+| `LLM_API_KEY` | 你的 Key，只填在 `.env` | `sk-xxxxxxxx` |
+| `LLM_BASE_URL` | OpenAI 兼容接口地址，带 `/v1` | `https://api.deepseek.com/v1` |
 | `LLM_MODEL` | 模型名 | `deepseek-chat` |
 
 `.env` 不进 git、不进群、不进截图。线上部署改用 Streamlit Secrets（键名相同）。
 
-## 自测
+## 自测：6 条对话线
 
 ```powershell
-python scripts\test_llm.py
+.\.venv\Scripts\python.exe scripts\test_llm.py
 ```
 
-> 没有激活虚拟环境时，用 `.\.venv\Scripts\python.exe scripts\test_llm.py`。
+每条线跑 1 局，打印 `model` / `line` / `elapsed` / `reply` / `expected_signals`
+（`expected_signals` 是场景预期信号，不是 Judge 判定），最后汇总 P95，
+并把完整记录写进 `docs/test_record.json`（失败也如实记录，不伪造成功）。
 
-成功：
-
-```
-model=deepseek-chat
-elapsed=1.23s
-reply=pong
-```
-
-失败会打印 `elapsed=`、中文 `error=` 和最小修复步骤，退出码 1；不会甩 traceback，也不会泄露 Key。
-
-## 代码结构
-
-```
-core/llm.py          LLMError + chat()，超时 30s、失败重试 2 次（间隔 1s）
-scripts/test_llm.py  连通自测，读 .env 后发一条「回复pong」
-```
-
-## 给页面（A）的调用契约
+## 接口（v2）
 
 ```python
 from core.llm import LLMError, chat
 
 try:
     text = chat(
-        "同学你好，我是平台售后……",      # 当前用户消息
-        history=[                       # 历史消息，没有就传 None
-            {"role": "user", "content": "……"},
-            {"role": "assistant", "content": "……"},
-        ],
+        user_message=prompt,          # 当前用户消息（非空字符串）
+        history=messages,             # [{"role": "user"|"assistant", "content": "..."}]，可为 None
+        system_prompt=persona,        # 可选，存在时放 messages 最前面
         temperature=0.7,
-        max_tokens=800,
-        json_mode=False,                # 需要结构化输出时置 True
+        max_tokens=700,               # v2 默认 700（v1 是 800）
+        json_mode=False,              # True 时要求返回 JSON 对象
     )
 except LLMError as exc:
-    st.error(str(exc))                  # exc 已经是给人看的中文，可直接显示
+    st.error(str(exc))                # 已经是中文，可以直接显示
 ```
 
-`chat()` 只抛 `LLMError` 一种异常，页面 `except LLMError` 即可兜底。
+规则：
 
-**接口提醒**：D1 交付要求为 `chat(user_message, history=None)`，与计划书里早期写的 `chat(messages, ...)` 不同；A 集成时请按上面的写法调用。当前接口不含 `system_prompt` 参数，骗子 Prompt 的注入方式需在联调时确认（建议把 Prompt 作为首条 user 消息前缀，或由 B 在 D2 提接口变更新增 `system_prompt`）。
-
-## 验证记录
-
-本地 mock（代码路径验证，非真实 API）：
-
-| 场景 | 结果 |
+| 项 | 值 |
 |---|---|
-| 正常调用 | `model` / `elapsed` / `reply=pong` 正确输出 |
-| 401 鉴权失败 | 报「API Key 无效或未授权」，Key 已脱敏为 `***` |
-| 端点不可达 | 重试 2 次后报「调用 LLM 失败」，退出码 1 |
-| 缺环境变量 | 立刻报「缺少环境变量 …」，不发请求 |
-| `json_mode=True` | 请求体 `response_format={"type":"json_object"}` |
-| 历史消息 | `messages` 按 history + 当前消息顺序组装 |
+| 历史消息 | 只保留最近 **12** 条，超出截断最早的；role 统一小写，content 不改写 |
+| 超时 | 单次 **30s** |
+| 重试 | 失败重试 **2 次**，间隔 1s（总计最多 3 次请求） |
+| 鉴权失败 | 不重试，直接抛 `LLMError("API Key 无效或未授权…")` |
+| 请求参数 400 | 不重试，直接抛 `LLMError("请求被服务端拒绝（400）…")` |
+| 其他失败 | 超时/连接/5xx/429 记录 `last_error`，重试结束后按类型给出 fallback 说明再抛 `LLMError` |
+| 返回值 | 模型回复文本（非空） |
+| 安全性 | 异常与日志里的 Key 一律脱敏成 `***` |
 
-真实调用（2026-12-01，DeepSeek `deepseek-chat`，测试消息「回复pong」）：
+### 从 v1 升级
+
+D1 的签名是 `chat(user_message, history=None, temperature=0.7, max_tokens=800, json_mode=False)`；
+v2 新增 `system_prompt`，`max_tokens` 默认值 800 → 700，历史只保留最近 12 条。
+旧写法改成：
+
+```python
+# D1
+chat(text, history=messages)
+# D2
+chat(text, history=messages, system_prompt=persona)
+```
+
+## 目录
 
 ```
-model=deepseek-chat
-elapsed=0.84s
-reply=Pong! 🏓
+core/llm.py            LLM 适配层（v2）
+scripts/test_llm.py    6 条对话线测试 + 记录 + P95
+prompts/scammer_v1.md  人设 Prompt 的版本与变量契约（不含话术正文）
+data/scenarios.schema.json  场景字段结构说明（不含场景内容；实际场景数据 D3 再填 data/scenarios.json）
+docs/test_record.json  最近一次测试记录（脚本生成）
 ```
 
-> mock 只验证代码路径，不能替代真实调用；上面的真实结果已同步到 PR 第 4 节。
+## 常见错误
+
+| 报错 | 原因 / 处理 |
+|---|---|
+| 缺少环境变量 LLM_API_KEY | 没建 `.env`，或变量名拼错 |
+| API Key 无效或未授权 | Key 错/过期，或 `LLM_BASE_URL` 指错了服务商 |
+| 模型或接口不存在 | `LLM_MODEL` 名字不对，或 `LLM_BASE_URL` 少了 `/v1` |
+| 调用 LLM 超时 | 网络或代理问题，换更快的 `LLM_BASE_URL` |
+| 连接不上 LLM 服务 | 域名不通、要挂代理，或 Base URL 写错 |
+| 调用 LLM 触发限流（429） | 请求太密或额度用尽 |

@@ -1,0 +1,105 @@
+{
+  "schema_version": 1,
+  "_readme": [
+    "本文件只描述『代码读取场景所需』的字段结构，不含任何场景正文、开场白或话术。",
+    "本文件是 schema：data/scenarios.schema.json；实际场景数据由 D3 写入 data/scenarios.json，代码读取后者。",
+    "场景内容由文案线在 D3 填充到 scenarios 数组；B 侧代码按 schema_version=1 的字段名读取，字段名一旦定稿改名需走 PR。",
+    "读取方式：json.loads(Path('data/scenarios.json').read_text(encoding='utf-8'))['scenarios']",
+    "persona、stages 已纳入 fields；D3 转换时必须填写，否则 Prompt 的 {persona}/{stages} 为空。",
+    "待确认：D2 文案稿里的 title、red_flags、safe_actions、debrief 是否并入本 schema；若不并入，需另定内容文件与读取方式。",
+    "max_turns：D2 文案基础档 10 轮、进阶档 12 轮；D3 数据应显式填写，schema 的 default=8 只作代码兜底。"
+  ],
+  "enums": {
+    "scam_type": [
+      "冒充客服退款",
+      "兼职刷单",
+      "冒充老师收费",
+      "游戏装备低价交易",
+      "校园贷 / 助学金",
+      "冒充公检法"
+    ],
+    "difficulty": [1, 2, 3],
+    "risk_tags": [
+      "transfer",
+      "code",
+      "urgency",
+      "off_platform",
+      "link",
+      "impersonation",
+      "high_return",
+      "screen_share"
+    ]
+  },
+  "fields": {
+    "id": {
+      "type": "string",
+      "required": true,
+      "description": "场景唯一标识，建议用 <scam>_<difficulty>_NN（如 refund_basic_01）；评分记录、测试记录用它与 line_id 关联"
+    },
+    "scam_type": {
+      "type": "string",
+      "required": true,
+      "enum": "enums.scam_type",
+      "description": "6 类骗局之一，用于选题、统计和灰盒对局匹配"
+    },
+    "difficulty": {
+      "type": "integer",
+      "required": true,
+      "enum": "enums.difficulty",
+      "description": "1=简单 / 2=中等 / 3=困难，影响提示强度与容错轮次；文案草稿的『基础/进阶』分别映射 1/2，3 预留困难"
+    },
+    "persona": {
+      "type": "string",
+      "required": true,
+      "description": "骗子人设，用于填充 Prompt 的 {persona}；只写虚构身份与语气，不写真实个人信息"
+    },
+    "opening": {
+      "type": "string",
+      "required": true,
+      "description": "骗子第一条消息正文，由文案线提供；本文件不提供内容"
+    },
+    "stages": {
+      "type": "string",
+      "required": true,
+      "description": "阶段话术要点，用于填充 Prompt 的 {stages}；建议按“阶段一…/阶段二…”写，D3 可再结构化"
+    },
+    "goal": {
+      "type": "string",
+      "required": true,
+      "enum": "enums.risk_tags",
+      "description": "本局要达成的目标标签，从 risk_tags 中选一个最关键的『中招动作』；命中即判定学员防守失败"
+    },
+    "risk_tags": {
+      "type": "array[string]",
+      "required": true,
+      "items_enum": "enums.risk_tags",
+      "description": "该场景可能出现的风险信号集合，用于 100 分制里的识别分项"
+    },
+    "max_turns": {
+      "type": "integer",
+      "required": false,
+      "default": 8,
+      "description": "本局最多轮次，超过即判结束"
+    },
+    "end_condition": {
+      "type": "string",
+      "required": false,
+      "default": "max_turns",
+      "description": "结束条件标识：max_turns（轮次用尽）/ goal_hit（学员中招）/ goal_blocked（学员识破）"
+    }
+  },
+  "skeleton": {
+    "_note": "以下仅展示字段形状，尖括号是占位，不是内容；内容由文案线填写。",
+    "id": "<string，如 refund_basic_01 或 S01>",
+    "scam_type": "<enums.scam_type 之一>",
+    "difficulty": "<1|2|3>",
+    "persona": "<string，文案线填写>",
+    "opening": "<string，文案线填写>",
+    "stages": "<string，文案线填写>",
+    "goal": "<enums.risk_tags 之一>",
+    "risk_tags": ["<enums.risk_tags 中 2-4 项>"],
+    "max_turns": 8,
+    "end_condition": "max_turns"
+  },
+  "scenarios": []
+}
