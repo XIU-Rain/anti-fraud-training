@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """数据访问层：users / sessions / messages 三张表的连接与增删查。"""
 
+import json
 import os
 import sqlite3
 from datetime import datetime
@@ -194,3 +195,135 @@ def end_session(session_id):
         )
     conn.close()
 
+
+
+
+def ensure_analysis_table():
+    """???????????????????????????"""
+    conn = get_conn()
+    try:
+        with conn:
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS session_analyses (
+                    session_id INTEGER PRIMARY KEY
+                        REFERENCES sessions(id) ON DELETE CASCADE,
+                    status TEXT NOT NULL
+                        CHECK (status IN ('pending', 'completed', 'failed')),
+                    result_json TEXT,
+                    error_message TEXT,
+                    updated_at TEXT NOT NULL
+                )
+                """
+            )
+    finally:
+        conn.close()
+
+
+
+def save_analysis_pending(session_id):
+    """????????? pending????????????"""
+    conn = get_conn()
+    try:
+        with conn:
+            conn.execute(
+                """
+                INSERT INTO session_analyses
+                    (session_id, status, result_json, error_message, updated_at)
+                VALUES (?, 'pending', NULL, NULL, ?)
+                ON CONFLICT(session_id) DO UPDATE SET
+                    status = 'pending',
+                    result_json = NULL,
+                    error_message = NULL,
+                    updated_at = excluded.updated_at
+                """,
+                (session_id, _now()),
+            )
+    finally:
+        conn.close()
+
+
+
+def save_analysis_result(session_id, result):
+    """??????????????? completed?"""
+    if not isinstance(result, dict):
+        raise TypeError("??????? dict")
+
+    result_json = json.dumps(result, ensure_ascii=False)
+
+    conn = get_conn()
+    try:
+        with conn:
+            conn.execute(
+                """
+                INSERT INTO session_analyses
+                    (session_id, status, result_json, error_message, updated_at)
+                VALUES (?, 'completed', ?, NULL, ?)
+                ON CONFLICT(session_id) DO UPDATE SET
+                    status = 'completed',
+                    result_json = excluded.result_json,
+                    error_message = NULL,
+                    updated_at = excluded.updated_at
+                """,
+                (session_id, result_json, _now()),
+            )
+    finally:
+        conn.close()
+
+
+
+def save_analysis_failed(session_id, error_message):
+    """??????????????????????"""
+    if not isinstance(error_message, str):
+        error_message = str(error_message)
+
+    error_message = error_message[:500]
+
+    conn = get_conn()
+    try:
+        with conn:
+            conn.execute(
+                """
+                INSERT INTO session_analyses
+                    (session_id, status, result_json, error_message, updated_at)
+                VALUES (?, 'failed', NULL, ?, ?)
+                ON CONFLICT(session_id) DO UPDATE SET
+                    status = 'failed',
+                    result_json = NULL,
+                    error_message = excluded.error_message,
+                    updated_at = excluded.updated_at
+                """,
+                (session_id, error_message, _now()),
+            )
+    finally:
+        conn.close()
+
+
+
+def get_analysis(session_id):
+    """??????????????? None?"""
+    conn = get_conn()
+    try:
+        row = conn.execute(
+            """
+            SELECT session_id, status, result_json, error_message, updated_at
+            FROM session_analyses
+            WHERE session_id = ?
+            """,
+            (session_id,),
+        ).fetchone()
+
+        if row is None:
+            return None
+
+        result = json.loads(row["result_json"]) if row["result_json"] else None
+
+        return {
+            "session_id": row["session_id"],
+            "status": row["status"],
+            "result": result,
+            "error_message": row["error_message"],
+            "updated_at": row["updated_at"],
+        }
+    finally:
+        conn.close()

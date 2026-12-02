@@ -227,3 +227,7 @@ __marimo__/
 !.env.example
 *.db
 .DS_Store
+# SQLite runtime files
+*.db-wal
+*.db-shm
+*.db-journal
