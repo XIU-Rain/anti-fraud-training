@@ -221,3 +221,13 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# 验诈局 B：本地密钥与数据库
+.env.*
+!.env.example
+*.db
+.DS_Store
+# SQLite runtime files
+*.db-wal
+*.db-shm
+*.db-journal
