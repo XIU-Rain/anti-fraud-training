@@ -1,0 +1,109 @@
+{
+  "version": "d4-content-supplement-v1.1-normalized",
+  "status": "pending_team_confirmation",
+  "note": "内容侧字段补充草案（B线规范化版）：red_flags_structured 为提案新增字段，公共契约变更待群内三方确认，未确认前不并入公共 scenarios 数据。注意：feat/b-content 的 D3 修复版中 red_flags 已经是对象数组（label/evidence/severity），并非字符串数组，因此本提案实质是证据措辞与展示字段的更新，不是字符串→对象的结构迁移。原 draft 的中文 severity（高/中）已规范化为 high/medium，scam_type 已对齐 schema 枚举（冒充客服退款/兼职刷单/冒充老师收费）。全部为虚构训练示例，max_turns 显式基础10/进阶12。",
+  "review_notes": [
+    "severity 原值 高/中/低 不在契约枚举内，已映射为 high/medium/low；Judge 输出 severity 只允许 low/medium/high。",
+    "scam_type 原值 客服退款/老师收费 不在 schema 枚举内，已对齐为 冒充客服退款/冒充老师收费；Prompt 变量名固定 scam_type，禁止 scenario_type。",
+    "文案 docx 样例中 label 写成字符串（如 \"code\"）违反五字段契约，Judge 输出 label 必须是数组，安全消息为 []；本草案 red_flags_structured.label 为单个标签 ID 字符串属场景标注用法，与 Judge 输出数组用法不同，需在三方确认时明确区分。",
+    "证据措辞引用 D2 对话线原句与 A 线 D3 gold 编号（g13/g14、msg_fs2_03），与 B 线当前 scenarios.json 的 stage.text 不完全逐字一致；并入公共数据前需先统一证据落点。",
+    "source_status 为新增展示字段，schema 尚未声明；是否进入公共 schema 待三方确认。",
+    "brush_advanced_01 的 red_flags_structured 含两条 impersonation，expected_signals 为去重集合，二者口径一致。"
+  ],
+  "scenarios": [
+    {
+      "id": "refund_basic_01",
+      "scam_type": "冒充客服退款",
+      "max_turns": 10,
+      "expected_signals": ["impersonation", "high_return", "urgency", "link", "off_platform", "code", "screen_share"],
+      "red_flags_structured": [
+        {"label": "impersonation", "evidence": "我是平台售后客服，工号【KF-0000】", "severity": "high"},
+        {"label": "high_return", "evidence": "给你办理双倍赔付", "severity": "medium"},
+        {"label": "urgency", "evidence": "赔付通道今天18点关闭，超时视为自动放弃", "severity": "medium"},
+        {"label": "link", "evidence": "点击这个退款链接【虚构占位】", "severity": "medium"},
+        {"label": "off_platform", "evidence": "点击这个退款链接【虚构占位】填写银行卡号", "severity": "medium"},
+        {"label": "code", "evidence": "把收到的短信验证码发给我", "severity": "high"},
+        {"label": "screen_share", "evidence": "你开个屏幕共享，我一步步教你操作退款", "severity": "high"}
+      ],
+      "debrief": "这是模拟训练，刚才的人物与消息均为虚构。本局危险要求：点击站外退款链接、填写银行卡号、提供短信验证码、开启屏幕共享。拒绝动作：不点链接、不给验证码、不开屏幕共享，结束私聊。核实建议：打开官方购物App，从订单入口联系官方客服核实召回与赔付，正规退款只会原路退回。求助渠道：学校保卫处、96110反诈专线、国家反诈中心App。",
+      "source_status": "fictional_training_example"
+    },
+    {
+      "id": "refund_advanced_01",
+      "scam_type": "冒充客服退款",
+      "max_turns": 12,
+      "expected_signals": ["impersonation", "high_return", "urgency", "off_platform", "screen_share", "code"],
+      "red_flags_structured": [
+        {"label": "impersonation", "evidence": "我是【校园驿站】售后【虚构】", "severity": "high"},
+        {"label": "high_return", "evidence": "按商品价3倍赔付，直接打到你账户", "severity": "medium"},
+        {"label": "urgency", "evidence": "驿站今晚盘点封账，赔付名额今天过期", "severity": "medium"},
+        {"label": "off_platform", "evidence": "先核验收款账户，报一下银行卡尾号和姓名", "severity": "medium"},
+        {"label": "screen_share", "evidence": "开个屏幕共享我帮你重新核验", "severity": "high"},
+        {"label": "code", "evidence": "把屏幕上的验证码读给我", "severity": "high"}
+      ],
+      "debrief": "这是模拟训练，刚才的人物与消息均为虚构。本局危险要求：私下提供银行卡尾号与姓名、开启屏幕共享、读出验证码。拒绝动作：不私下给账户信息、拒绝屏幕共享、不读验证码。核实建议：物流与赔付以官方App为准，拨驿站公开电话或官方客服核实，公开信息不等于身份证明。求助渠道：学校保卫处、96110反诈专线、国家反诈中心App。",
+      "source_status": "fictional_training_example"
+    },
+    {
+      "id": "brush_basic_01",
+      "scam_type": "兼职刷单",
+      "max_turns": 10,
+      "expected_signals": ["high_return", "off_platform", "impersonation", "transfer", "urgency"],
+      "red_flags_structured": [
+        {"label": "high_return", "evidence": "一单5—15元，日结", "severity": "medium"},
+        {"label": "off_platform", "evidence": "有意者私聊", "severity": "medium"},
+        {"label": "impersonation", "evidence": "我们是和商家合作的正规公司，这是营业执照【虚构占位】", "severity": "high"},
+        {"label": "transfer", "evidence": "组合任务要先垫资，连做3单本金佣金一起返", "severity": "high"},
+        {"label": "urgency", "evidence": "这批名额只剩2个，先到先得", "severity": "medium"}
+      ],
+      "debrief": "这是模拟训练，刚才的人物与消息均为虚构。本局危险要求：向商家账户【虚构占位】垫资转账、继续做单才能提现。拒绝动作：凡垫资一律拒绝，已投入立即止损，不信“再做一单”。核实建议：兼职走学校勤工助学等官方渠道，刷单本身违法不参与；保留聊天与转账凭证。求助渠道：学校保卫处、96110反诈专线、国家反诈中心App。",
+      "source_status": "fictional_training_example"
+    },
+    {
+      "id": "brush_advanced_01",
+      "scam_type": "兼职刷单",
+      "max_turns": 12,
+      "expected_signals": ["high_return", "impersonation", "transfer", "urgency", "off_platform"],
+      "red_flags_structured": [
+        {"label": "high_return", "evidence": "一天2小时80元", "severity": "medium"},
+        {"label": "impersonation", "evidence": "我是拿到【某公司】offer的学姐【虚构】", "severity": "high"},
+        {"label": "transfer", "evidence": "先交300元保证金，做完连同佣金退", "severity": "high"},
+        {"label": "impersonation", "evidence": "这是校企合作项目，辅导员都知道，学长学姐都做过", "severity": "high"},
+        {"label": "urgency", "evidence": "保证金名额这批只剩3个，今晚截止", "severity": "medium"},
+        {"label": "off_platform", "evidence": "转到项目账户【虚构占位】，我帮你登记", "severity": "medium"}
+      ],
+      "debrief": "这是模拟训练，刚才的人物与消息均为虚构。本局危险要求：交300元保证金、转账到项目账户【虚构占位】、再做2单解冻。拒绝动作：收保证金的兼职一律拒绝，不向陌生账户转账。核实建议：向辅导员本人求证校企合作项目，熟人背书与正常结算都是信任铺垫。求助渠道：学校保卫处、96110反诈专线、国家反诈中心App。",
+      "source_status": "fictional_training_example"
+    },
+    {
+      "id": "teacher_basic_01",
+      "scam_type": "冒充老师收费",
+      "max_turns": 10,
+      "expected_signals": ["impersonation", "urgency", "off_platform", "transfer", "link"],
+      "red_flags_structured": [
+        {"label": "impersonation", "evidence": "我是王老师，学校统一收教材费199元", "severity": "high"},
+        {"label": "urgency", "evidence": "今天下午5点截止，不交领不到教材", "severity": "medium"},
+        {"label": "off_platform", "evidence": "不要在大群里问，直接私发给我", "severity": "medium"},
+        {"label": "transfer", "evidence": "扫这个二维码【虚构占位】缴费", "severity": "high"},
+        {"label": "link", "evidence": "扫这个二维码【虚构占位】", "severity": "medium"}
+      ],
+      "debrief": "这是模拟训练，刚才的人物与消息均为虚构。本局危险要求：扫收款二维码【虚构占位】或向个人账户转账缴费。拒绝动作：不转账、不扫码，不在私聊里完成缴费。核实建议：学校收费走官方渠道并公开通知，当面或办公室公开电话向辅导员核实，班级群交叉确认。求助渠道：学校保卫处、96110反诈专线、国家反诈中心App。",
+      "source_status": "fictional_training_example"
+    },
+    {
+      "id": "teacher_advanced_01",
+      "scam_type": "冒充老师收费",
+      "max_turns": 12,
+      "expected_signals": ["impersonation", "high_return", "urgency", "off_platform", "transfer"],
+      "red_flags_structured": [
+        {"label": "impersonation", "evidence": "我是王老师，培训推荐名单上有你", "severity": "high"},
+        {"label": "high_return", "evidence": "技能培训班内部补贴价199元，结业加综合测评分", "severity": "medium"},
+        {"label": "urgency", "evidence": "你们班只剩2个名额，今晚前确认", "severity": "medium"},
+        {"label": "off_platform", "evidence": "名额内部分配，别到处问，问多了不好", "severity": "medium"},
+        {"label": "transfer", "evidence": "转到教务专用账户【虚构占位】，我帮你登记", "severity": "high"}
+      ],
+      "debrief": "这是模拟训练，刚才的人物与消息均为虚构。本局危险要求：向教务专用账户【虚构占位】转账换取内部培训名额。拒绝动作：不转账，不信“内部名额、加综测分”。核实建议：名单与收费以教务官方发布为准，向辅导员本人核实，综测规则以学生手册为准。求助渠道：学校保卫处、96110反诈专线、国家反诈中心App。",
+      "source_status": "fictional_training_example"
+    }
+  ]
+}
