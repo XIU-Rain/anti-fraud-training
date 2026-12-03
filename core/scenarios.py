@@ -10,10 +10,24 @@ from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 SCENARIOS_PATH = PROJECT_ROOT / "data" / "scenarios.json"
+SUPPLEMENT_PATH = PROJECT_ROOT / "data" / "scenarios_d4_supplement.json"
 PROMPTS_DIR = PROJECT_ROOT / "prompts"
 
 DIFFICULTY_LABELS = {"basic": "基础", "advanced": "进阶"}
 SUPPORTED_PROMPTS = ("scammer_v1.md", "scammer_v0.1.md")
+
+# 结构化风险点允许的标签与严重度（与 Judge 的 8 标签、三档 severity 对齐）
+RISK_LABELS = (
+    "transfer",
+    "code",
+    "urgency",
+    "off_platform",
+    "link",
+    "impersonation",
+    "high_return",
+    "screen_share",
+)
+SEVERITIES = ("high", "medium", "low")
 
 # 模型说「这局该结束了」时用的控制信号，避免它用正文宣称结束而系统还在等输入
 END_SIGNAL = "<END>"
@@ -36,13 +50,84 @@ def difficulty_label(value):
     return DIFFICULTY_LABELS.get(str(value), str(value))
 
 
-def load_scenarios(path=None):
-    """读取场景文件，兼容 {"scenarios": [...]} 与 [...] 两种写法。"""
+def _read_json(path):
+    """读一个 JSON 文件；文件缺失或格式坏了都返回 None，让主流程不崩。"""
+    try:
+        return json.loads(Path(path).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+
+
+def _normalize_flags(raw_flags):
+    """把补充数据里的 red_flags_structured 收成 {label, evidence, severity}。"""
+    flags = []
+    for item in raw_flags or []:
+        if not isinstance(item, dict):
+            continue
+        label = str(item.get("label") or "").strip()
+        evidence = str(item.get("evidence") or "").strip()
+        if label not in RISK_LABELS or not evidence:
+            continue
+        severity = str(item.get("severity") or "").strip().lower()
+        flags.append(
+            {
+                "label": label,
+                "evidence": evidence,
+                "severity": severity if severity in SEVERITIES else "low",
+            }
+        )
+    return flags
+
+
+def load_supplement(path=None):
+    """读取 B 线的场景补充标注，返回 {scenario_id: {...}}；缺失时返回空字典。"""
+    raw = _read_json(path or SUPPLEMENT_PATH)
+    if not isinstance(raw, dict):
+        return {}
+    merged = {}
+    for item in raw.get("scenarios") or []:
+        if not isinstance(item, dict) or not item.get("id"):
+            continue
+        flags = _normalize_flags(item.get("red_flags_structured"))
+        if not flags:
+            continue
+        merged[item["id"]] = {
+            "red_flags_structured": flags,
+            "source_status": item.get("source_status"),
+            "supplement_version": raw.get("version"),
+        }
+    return merged
+
+
+def load_scenarios(path=None, supplement_path=None):
+    """读取场景文件，兼容 {"scenarios": [...]} 与 [...] 两种写法。
+
+    若存在 supplementation 文件，会把 red_flags_structured 合并进对应场景，
+    供复盘页展示「结构化风险点」；补充文件缺失或损坏时按原样返回。
+    """
     data_path = Path(path or SCENARIOS_PATH)
     raw = json.loads(data_path.read_text(encoding="utf-8"))
-    if isinstance(raw, dict):
-        return list(raw.get("scenarios") or [])
-    return list(raw)
+    scenarios = list(raw.get("scenarios") or []) if isinstance(raw, dict) else list(raw)
+
+    supplement = load_supplement(supplement_path)
+    if not supplement:
+        return scenarios
+
+    enriched = []
+    for scenario in scenarios:
+        extra = supplement.get(scenario.get("id"))
+        if not extra:
+            enriched.append(scenario)
+            continue
+        merged = dict(scenario)
+        merged.update(extra)
+        enriched.append(merged)
+    return enriched
+
+
+def structured_flags(scenario):
+    """取场景的结构化风险点，没有时返回空列表。"""
+    return list((scenario or {}).get("red_flags_structured") or [])
 
 
 def index_by_id(scenarios):

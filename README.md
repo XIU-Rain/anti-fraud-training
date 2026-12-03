@@ -57,6 +57,16 @@ python -m pytest -q
 
 同一 `scam_type` 下新增一条不同 `difficulty` 的变体，训练大厅会自动多出一个难度选项；`max_turns` 基础为 10、进阶为 12。
 角色 Prompt 优先读取 `prompts/scammer_v1.md`，缺失时自动回落到 `prompts/scammer_v0.1.md`。
+`data/scenarios_d4_supplement.json` 里的 `red_flags_structured` 会并入场景，在复盘页「本场景的结构化风险点」里展示；文件缺失时自动跳过。
+
+## 维护
+
+```powershell
+python -m scripts.cleanup_legacy_users        # 预览要清理的旧昵称账号（训练用户等）
+python -m scripts.cleanup_legacy_users --yes  # 确认删除
+```
+
+访客昵称（`游客-xxxxxx`）、演示账号（`演示用户…`）与用于排行榜的匿名昵称都会被保留。
 
 ## 常见问题
 

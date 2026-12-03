@@ -15,7 +15,9 @@ from core.scenarios import (
     index_by_id,
     load_scammer_prompt,
     load_scenarios,
+    load_supplement,
     split_end_signal,
+    structured_flags,
     stage_for_round,
     unfilled_placeholders,
 )
@@ -118,3 +120,40 @@ def test_split_end_signal_handles_empty_and_inline_marker():
     text, ended = split_end_signal("好的<END>")
     assert ended is True
     assert text == "好的"
+
+
+def test_supplement_is_merged_into_scenarios(scenarios):
+    supplement = load_supplement()
+    assert len(supplement) == 6
+    enriched = [item for item in scenarios if item["id"] in supplement]
+    assert len(enriched) == 6
+    for item in enriched:
+        flags = structured_flags(item)
+        assert flags, item["id"]
+        for flag in flags:
+            assert flag["label"] in {
+                "transfer",
+                "code",
+                "urgency",
+                "off_platform",
+                "link",
+                "impersonation",
+                "high_return",
+                "screen_share",
+            }
+            assert flag["severity"] in {"high", "medium", "low"}
+            assert flag["evidence"].strip()
+
+
+def test_supplement_missing_file_keeps_scenarios_as_is(tmp_path):
+    plain = load_scenarios(DATA_PATH, supplement_path=tmp_path / "nope.json")
+    assert len(plain) == 6
+    assert all("red_flags_structured" not in item for item in plain)
+
+
+def test_supplement_bad_json_is_ignored(tmp_path):
+    broken = tmp_path / "broken.json"
+    broken.write_text("{not json", encoding="utf-8")
+    assert load_supplement(broken) == {}
+    plain = load_scenarios(DATA_PATH, supplement_path=broken)
+    assert all("red_flags_structured" not in item for item in plain)
