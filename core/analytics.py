@@ -1,9 +1,14 @@
 # -*- coding: utf-8 -*-
 """分析层：个人报告、历史、排行榜与图表。
 
-数据只读 sessions / session_analyses 两张表：
-分数在复盘完成时由 db.save_session_result 回写到 sessions，
-四维分项来自 session_analyses.result_json（30/40/20/10 口径）。
+对外 API 与 C 线（feat/c-data 的 core/analytics.py）保持一致：
+get_user_summary / get_scenario_breakdown / get_progress /
+build_trend_chart / build_scenario_bar。在此基础上增加了个人的
+薄弱场景、首末对比、四维雷达、匿名排行榜与 CSV 导出。
+
+数据只读 sessions / analyses 两张表：分数在复盘完成时由
+db.save_session_result 回写到 sessions，四维分项来自
+analyses.result_json（30/40/20/10 口径）。
 """
 
 from __future__ import annotations
@@ -93,7 +98,11 @@ def get_scenario_breakdown(user_id: Optional[int] = None) -> pd.DataFrame:
         params,
     )
     if df.empty:
-        return pd.DataFrame(columns=["scenario_id", "difficulty", "avg_score", "best_score", "session_count"])
+        return pd.DataFrame(
+            columns=["scenario_name", "scenario_id", "difficulty", "avg_score", "best_score", "session_count"]
+        )
+    # scenario_name 是 C 线柱状图使用的列名，这里作为 scenario_id 的别名保留
+    df["scenario_name"] = df["scenario_id"]
     return df
 
 
@@ -107,7 +116,7 @@ def get_weakest_scenario(user_id: Optional[int] = None) -> Optional[Dict[str, An
     return row
 
 
-def get_progress(user_id: Optional[int] = None, limit: int = 10) -> pd.DataFrame:
+def get_progress(user_id: Optional[int] = None, limit: int = 5) -> pd.DataFrame:
     """最近若干次已出分训练，按时间正序返回（给趋势图）。"""
     where = "WHERE score IS NOT NULL" if user_id is None else "WHERE score IS NOT NULL AND user_id = ?"
     params: tuple = (limit,) if user_id is None else (user_id, limit)
@@ -144,7 +153,7 @@ def get_latest_dims(user_id: Optional[int] = None) -> Optional[Dict[str, int]]:
     df = _query(
         f"""
         SELECT sa.result_json
-        FROM session_analyses sa
+        FROM analyses sa
         JOIN sessions s ON s.id = sa.session_id
         WHERE sa.status = 'completed' AND sa.result_json IS NOT NULL {where}
         ORDER BY s.id DESC
@@ -244,6 +253,8 @@ def build_scenario_bar(breakdown: pd.DataFrame, titles: Optional[Dict[str, str]]
     if breakdown is None or breakdown.empty:
         return None
     data = breakdown.copy()
+    if "scenario_name" in data.columns:
+        data["label"] = data["scenario_name"]
     data["label"] = data.apply(
         lambda row: (titles or {}).get(row["scenario_id"], row["scenario_id"]), axis=1
     )
