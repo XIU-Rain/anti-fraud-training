@@ -58,11 +58,28 @@ python -m pytest -q
 
 ## 常见问题
 
+**先看侧边栏「环境自检」**（收起状态，点开即可）：四个变量分别显示「✅ 来自环境变量 / ✅ 来自Secrets / ❌ 未配置」，不用猜配置有没有生效。
+
+云端（Streamlit Community Cloud）配置 Secrets 的完整步骤：
+
+1. 打开 <https://share.streamlit.io>，找到你的 app，点右侧 `⋮` → **Settings** → **Secrets**；
+2. 按 TOML 格式粘贴（值要加英文引号，不要写成 `[section]` 表）：
+
+```toml
+LLM_API_KEY = "sk-你的key"
+LLM_BASE_URL = "https://api.deepseek.com/v1"
+LLM_MODEL = "deepseek-chat"
+```
+
+3. 点 **Save**，应用会自动重启（约 1 分钟）；重启后侧边栏应显示三项「✅ 来自Secrets」。
+
+> 程序会按 `LLM_API_KEY`、`OPENAI_API_KEY`、`DEEPSEEK_API_KEY`，以及 `[llm]` 子表里的 `api_key` 等常见写法自动识别，所以名字不是死板的；但 `LLM_BASE_URL` 一定要带 `/v1`。
+
 **页面一直提示「对方暂时没有回应」**：点开提示下方的「错误详情（排查用）」看真实异常，或到 Streamlit Cloud 的「Manage app → 终端输出」看日志。
 
 - `502 / 503`：多半是代理或网关问题。程序默认直连，**不会**自动使用 Windows 系统代理（Clash 等）；如果你确实需要代理，在 `.env` 里设 `LLM_PROXY=http://127.0.0.1:7897`（或你的代理地址）再重启。
 - `401 / 403`：`LLM_API_KEY` 无效或无权访问该模型。
-- 「缺少环境变量」：云端请到 App settings → Secrets 里填 `LLM_API_KEY` / `LLM_BASE_URL` / `LLM_MODEL`（应用启动时会自动把它们注入环境变量，`LLM_PROXY` 可选）；本地则检查 `.env` 是否存在。
+- 「缺少环境变量」：先看侧边栏自检——若显示「❌ 未配置」，就是 Secrets 没保存/没重启生效；若显示「✅ 来自Secrets」却仍报错，说明代码读到的不是同一份配置，reboot 一次再试。
 - 超时：换网络或减小 `core/llm.py` 里的 `REQUEST_TIMEOUT`。
 
 改过 `core/` 下的代码后：本地要重启 `streamlit run app.py`；云端 push 到应用连接的分支后会自动重新部署（约 1—3 分钟）。

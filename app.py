@@ -73,20 +73,69 @@ PAGE_CSS = """
 load_dotenv()
 
 
+CONFIG_NAMES = ("LLM_API_KEY", "LLM_BASE_URL", "LLM_MODEL", "LLM_PROXY")
+# 常见命名也认一下，避免 Secrets 里用了 OpenAI 风格的变量名就报缺失
+SECRET_ALIASES = {
+    "LLM_API_KEY": ("LLM_API_KEY", "OPENAI_API_KEY", "DEEPSEEK_API_KEY"),
+    "LLM_BASE_URL": ("LLM_BASE_URL", "OPENAI_BASE_URL", "BASE_URL"),
+    "LLM_MODEL": ("LLM_MODEL", "OPENAI_MODEL", "MODEL"),
+    "LLM_PROXY": ("LLM_PROXY",),
+}
+
+
+def _secret_tables():
+    """返回可查询的 Secrets 映射列表：顶层，以及常见的 [llm] 子表。"""
+    tables = []
+    try:
+        tables.append(st.secrets)
+    except Exception:  # 本地没有 .streamlit/secrets.toml 时会抛异常
+        return tables
+    try:
+        tables.append(st.secrets["llm"])
+    except Exception:
+        pass
+    return tables
+
+
+def _secret_value(name):
+    """按常见名字从 Secrets 里取值（只返回非空值）。"""
+    for table in _secret_tables():
+        for alias in SECRET_ALIASES.get(name, (name,)):
+            try:
+                value = table.get(alias)
+            except Exception:
+                continue
+            if value:
+                return str(value)
+    return None
+
+
+CONFIG_SOURCE = {}
+
+
 def _bridge_streamlit_secrets():
-    """把 Streamlit Cloud 的 Secrets 注入环境变量。
+    """把 Streamlit Cloud 的 Secrets 注入环境变量，并记下来源。
 
     本地用 .env，云端用 Secrets 面板；core/ 只读 os.environ，这里统一一下，
     免得云端因为「有 Secrets 但没有环境变量」报缺少配置。
     """
-    names = ("LLM_API_KEY", "LLM_BASE_URL", "LLM_MODEL", "LLM_PROXY")
-    try:
-        secrets = st.secrets
-        for name in names:
-            if not os.getenv(name) and name in secrets:
-                os.environ[name] = str(secrets[name])
-    except Exception:  # 本地没有 .streamlit/secrets.toml 时会抛异常，忽略即可
-        return
+    for name in CONFIG_NAMES:
+        if os.getenv(name):
+            CONFIG_SOURCE[name] = "环境变量"
+            continue
+        value = _secret_value(name)
+        if value:
+            os.environ[name] = value
+            CONFIG_SOURCE[name] = "Secrets"
+        else:
+            CONFIG_SOURCE[name] = "缺失"
+
+
+def config_status():
+    """配置自检：只报告每个变量从哪来，不暴露值。"""
+    if not CONFIG_SOURCE:
+        _bridge_streamlit_secrets()
+    return dict(CONFIG_SOURCE)
 
 
 _bridge_streamlit_secrets()
@@ -338,6 +387,20 @@ st.sidebar.divider()
 st.sidebar.caption("本工具用于训练，模拟内容均为虚构，请勿用于真实诈骗。")
 st.sidebar.caption("如已遭遇诈骗，请立即拨打 110 或联系银行官方客服。")
 
+with st.sidebar.expander("环境自检"):
+    _status = config_status()
+    for _name in CONFIG_NAMES:
+        _state = _status[_name]
+        if _state == "缺失":
+            st.markdown(f"- `{_name}` ❌ 未配置")
+        else:
+            st.markdown(f"- `{_name}` ✅ 来自{_state}")
+    _base = os.getenv("LLM_BASE_URL", "")
+    if _base:
+        st.caption("接口地址：" + re.sub(r"^https?://", "", _base).rstrip("/"))
+    if _status["LLM_API_KEY"] == "缺失":
+        st.caption("云端请在 App → Settings → Secrets 里按 TOML 格式填写，保存后会自动重启。")
+
 
 # ---------------------------------------------------------------- 训练大厅
 if page == "训练大厅":
@@ -428,6 +491,11 @@ elif page == "情景对话":
             if pending.get("error"):
                 with st.expander("错误详情（排查用，可截图反馈）"):
                     st.code(pending["error"])
+                    _status = config_status()
+                    st.caption(
+                        "配置自检："
+                        + "，".join(f"{name}={state}" for name, state in _status.items())
+                    )
             if st.button("重试获取回复", key="chat_retry_pending"):
                 retry_pending(scenario)
         user_input = st.chat_input("请输入你的回复……")
