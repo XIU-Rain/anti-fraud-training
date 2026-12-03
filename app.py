@@ -5,6 +5,7 @@
 """
 
 import logging
+import os
 import re
 from uuid import uuid4
 
@@ -70,6 +71,26 @@ PAGE_CSS = """
 """
 
 load_dotenv()
+
+
+def _bridge_streamlit_secrets():
+    """把 Streamlit Cloud 的 Secrets 注入环境变量。
+
+    本地用 .env，云端用 Secrets 面板；core/ 只读 os.environ，这里统一一下，
+    免得云端因为「有 Secrets 但没有环境变量」报缺少配置。
+    """
+    names = ("LLM_API_KEY", "LLM_BASE_URL", "LLM_MODEL", "LLM_PROXY")
+    try:
+        secrets = st.secrets
+        for name in names:
+            if not os.getenv(name) and name in secrets:
+                os.environ[name] = str(secrets[name])
+    except Exception:  # 本地没有 .streamlit/secrets.toml 时会抛异常，忽略即可
+        return
+
+
+_bridge_streamlit_secrets()
+
 st.set_page_config(page_title="验诈局 · 反诈情景模拟训练", layout="wide")
 
 
@@ -217,6 +238,14 @@ def latest_unfinished(scam_type, difficulty):
     return None
 
 
+def _short_error(exc):
+    """把异常压成一行短文本，放到界面上方便排查（密钥已在 LLMError 里脱敏）。"""
+    text = " ".join(str(exc).split())
+    if not text:
+        text = type(exc).__name__
+    return text[:400]
+
+
 def generate_reply(scenario):
     """调用 LLM 生成骗子下一句；失败时保留用户消息并提示重试。"""
     messages = st.session_state.chat_messages
@@ -227,9 +256,9 @@ def generate_reply(scenario):
     try:
         with st.spinner("对方正在输入……"):
             reply = chat(messages[-1]["content"], history=history, system_prompt=system_prompt)
-    except Exception:
+    except Exception as exc:
         logger.exception("LLM 调用失败：session_id=%s", st.session_state.session_id)
-        st.session_state.pending_turn = {"text": messages[-1]["content"]}
+        st.session_state.pending_turn = {"text": messages[-1]["content"], "error": _short_error(exc)}
         return
 
     messages.append({"role": "assistant", "content": reply})
@@ -247,10 +276,10 @@ def retry_pending(scenario):
     try:
         with st.spinner("对方正在输入……"):
             reply = chat(text, history=history, system_prompt=system_prompt)
-    except Exception:
+    except Exception as exc:
         logger.exception("重试 LLM 失败：session_id=%s", st.session_state.session_id)
-        st.error("还是没能收到回复，请确认网络后稍后再试。")
-        return
+        st.session_state.pending_turn = {"text": text, "error": _short_error(exc)}
+        st.rerun()
 
     st.session_state.chat_messages.append({"role": "assistant", "content": reply})
     add_message(st.session_state.session_id, "assistant", reply)
@@ -394,7 +423,11 @@ elif page == "情景对话":
         user_input = None
     else:
         if st.session_state.get("pending_turn"):
+            pending = st.session_state.get("pending_turn") or {}
             st.warning(RETRY_HINT)
+            if pending.get("error"):
+                with st.expander("错误详情（排查用，可截图反馈）"):
+                    st.code(pending["error"])
             if st.button("重试获取回复", key="chat_retry_pending"):
                 retry_pending(scenario)
         user_input = st.chat_input("请输入你的回复……")

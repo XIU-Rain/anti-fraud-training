@@ -58,13 +58,14 @@ python -m pytest -q
 
 ## 常见问题
 
-**页面一直提示「对方暂时没有回应」**：先看终端日志里的真实异常。
+**页面一直提示「对方暂时没有回应」**：点开提示下方的「错误详情（排查用）」看真实异常，或到 Streamlit Cloud 的「Manage app → 终端输出」看日志。
 
 - `502 / 503`：多半是代理或网关问题。程序默认直连，**不会**自动使用 Windows 系统代理（Clash 等）；如果你确实需要代理，在 `.env` 里设 `LLM_PROXY=http://127.0.0.1:7897`（或你的代理地址）再重启。
 - `401 / 403`：`LLM_API_KEY` 无效或无权访问该模型。
+- 「缺少环境变量」：云端请到 App settings → Secrets 里填 `LLM_API_KEY` / `LLM_BASE_URL` / `LLM_MODEL`（应用启动时会自动把它们注入环境变量，`LLM_PROXY` 可选）；本地则检查 `.env` 是否存在。
 - 超时：换网络或减小 `core/llm.py` 里的 `REQUEST_TIMEOUT`。
 
-改过 `core/` 下的代码后要重启 `streamlit run app.py` 才会生效（页面右上角 Relaunch 也行）。
+改过 `core/` 下的代码后：本地要重启 `streamlit run app.py`；云端 push 到应用连接的分支后会自动重新部署（约 1—3 分钟）。
 
 ## 免责声明
 
