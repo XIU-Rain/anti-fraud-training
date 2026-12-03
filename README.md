@@ -56,6 +56,16 @@ python -m pytest -q
 同一 `scam_type` 下新增一条不同 `difficulty` 的变体，训练大厅会自动多出一个难度选项；`max_turns` 基础为 10、进阶为 12。
 角色 Prompt 优先读取 `prompts/scammer_v1.md`，缺失时自动回落到 `prompts/scammer_v0.1.md`。
 
+## 常见问题
+
+**页面一直提示「对方暂时没有回应」**：先看终端日志里的真实异常。
+
+- `502 / 503`：多半是代理或网关问题。程序默认直连，**不会**自动使用 Windows 系统代理（Clash 等）；如果你确实需要代理，在 `.env` 里设 `LLM_PROXY=http://127.0.0.1:7897`（或你的代理地址）再重启。
+- `401 / 403`：`LLM_API_KEY` 无效或无权访问该模型。
+- 超时：换网络或减小 `core/llm.py` 里的 `REQUEST_TIMEOUT`。
+
+改过 `core/` 下的代码后要重启 `streamlit run app.py` 才会生效（页面右上角 Relaunch 也行）。
+
 ## 免责声明
 
 本项目只用于反诈教育训练，场景、人物与对话均为虚构，不含任何真实诈骗方法。如已遭遇诈骗，请立即拨打 110 或联系银行官方客服。

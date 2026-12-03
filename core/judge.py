@@ -104,10 +104,11 @@ def _require_env() -> tuple[str, str, str]:
 
 def _build_client(api_key: str, base_url: str):
     try:
-        from openai import OpenAI
+        from core.llm import build_openai_client
     except ImportError as exc:
         raise JudgeError("未安装 openai，请执行 python -m pip install -r requirements.txt") from exc
-    return OpenAI(api_key=api_key, base_url=base_url, timeout=REQUEST_TIMEOUT, max_retries=0)
+    # 和对话页共用同一个客户端构造：不继承系统代理，避免代理抖动导致 502
+    return build_openai_client(api_key, base_url)
 
 
 def _label_ids() -> str:

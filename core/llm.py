@@ -30,13 +30,14 @@ from openai import (
     PermissionDeniedError,
 )
 
-__all__ = ["LLMError", "chat"]
+__all__ = ["LLMError", "build_http_client", "build_openai_client", "chat"]
 
 logger = logging.getLogger(__name__)
 
 REQUEST_TIMEOUT = 30.0  # 单次请求超时（秒）
 MAX_RETRIES = 2  # 失败后重试次数（总共最多 3 次请求）
 RETRY_DELAY = 1.0  # 重试间隔（秒）
+PROXY_ENV_VARS = ("LLM_PROXY", "HTTPS_PROXY", "https_proxy")
 
 _KEY_PREFIX_RE = re.compile(r"sk-[A-Za-z0-9_\-]{8,}")
 _ALLOWED_ROLES = ("user", "assistant")
@@ -80,15 +81,49 @@ def _load_config() -> tuple[str, str, str]:
     )
 
 
-def _get_client(api_key: str, base_url: str) -> OpenAI:
-    """按已校验的配置创建客户端。"""
-    # max_retries=0：重试只由本模块控制，避免与 SDK 内部重试叠加成 9 次
+def _proxy_url() -> str | None:
+    """返回显式配置的代理地址；没配置就返回 None（直连）。"""
+    for name in PROXY_ENV_VARS:
+        value = os.getenv(name, "").strip()
+        if value:
+            return value
+    return None
+
+
+def build_http_client(timeout: float | None = None):
+    """构造 HTTP 客户端。
+
+    httpx 默认 trust_env=True，会把 Windows 系统代理（注册表里的 Clash 等）
+    自动挂到所有请求上；代理一旦抖动，请求就变成 502，页面只显示
+    「对方暂时没有回应」，很难排查。这里默认直连，只有显式配置
+    LLM_PROXY / HTTPS_PROXY 时才走代理。
+    """
+    try:  # 该环境的 openai 依赖 httpx2
+        import httpx2 as httpx
+    except ImportError:  # 标准 openai 依赖 httpx
+        import httpx
+
+    return httpx.Client(
+        proxy=_proxy_url(),
+        trust_env=False,
+        timeout=REQUEST_TIMEOUT if timeout is None else timeout,
+    )
+
+
+def build_openai_client(api_key: str, base_url: str, timeout: float | None = None) -> OpenAI:
+    """创建 OpenAI 客户端：不继承系统代理，重试只由本模块控制。"""
     return OpenAI(
         api_key=api_key,
         base_url=base_url,
-        timeout=REQUEST_TIMEOUT,
+        timeout=REQUEST_TIMEOUT if timeout is None else timeout,
         max_retries=0,
+        http_client=build_http_client(timeout),
     )
+
+
+def _get_client(api_key: str, base_url: str) -> OpenAI:
+    """按已校验的配置创建客户端。"""
+    return build_openai_client(api_key, base_url)
 
 
 
@@ -251,7 +286,10 @@ def chat(
         return str(content)
 
     detail = _redact(last_error) if last_error is not None else "未知错误"
+    hint = ""
+    if last_error is not None and ("502" in detail or "503" in detail):
+        hint = "（502/503 多为代理或网关异常：可先关掉/重启系统代理，或用 LLM_PROXY 指定一个可用代理）"
     raise LLMError(
         f"调用 LLM 失败（已重试 {MAX_RETRIES} 次，单次超时 {REQUEST_TIMEOUT:.0f}s）："
-        f"{type(last_error).__name__ if last_error else 'UnknownError'}: {detail}"
+        f"{type(last_error).__name__ if last_error else 'UnknownError'}: {detail}{hint}"
     ) from last_error
