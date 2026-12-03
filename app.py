@@ -38,6 +38,7 @@ from core.scenarios import (
     index_by_id,
     load_scammer_prompt,
     load_scenarios,
+    split_end_signal,
 )
 
 logger = logging.getLogger(__name__)
@@ -308,10 +309,14 @@ def generate_reply(scenario):
     except Exception as exc:
         logger.exception("LLM 调用失败：session_id=%s", st.session_state.session_id)
         st.session_state.pending_turn = {"text": messages[-1]["content"], "error": _short_error(exc)}
-        return
+        return False
 
+    reply, ended = split_end_signal(reply)
     messages.append({"role": "assistant", "content": reply})
     add_message(st.session_state.session_id, "assistant", reply)
+    if ended:
+        finish_session(scenario, "llm_end")
+    return ended
 
 
 def retry_pending(scenario):
@@ -330,14 +335,19 @@ def retry_pending(scenario):
         st.session_state.pending_turn = {"text": text, "error": _short_error(exc)}
         st.rerun()
 
+    reply, ended = split_end_signal(reply)
     st.session_state.chat_messages.append({"role": "assistant", "content": reply})
     add_message(st.session_state.session_id, "assistant", reply)
     st.session_state.pop("pending_turn", None)
+    if ended:
+        finish_session(scenario, "llm_end")
     st.rerun()
 
 
 def finish_session(scenario, reason):
-    """结束本局并立即生成复盘。"""
+    """结束本局并立即生成复盘（重复调用会被忽略）。"""
+    if st.session_state.get("finished"):
+        return
     end_session(st.session_state.session_id)
     reply = MAX_TURNS_REPLY.format(max_turns=scenario["max_turns"]) if reason == "max_turns" else SAFE_EXIT_REPLY
     st.session_state.chat_messages.append({"role": "assistant", "content": reply})
@@ -541,7 +551,7 @@ elif page == "复盘报告":
         f"{scenario['scam_type'] if scenario else '未知场景'}｜开始于 {picked['started_at']}"
     )
 
-    analysis = get_analysis(session_id)
+    analysis = get_analysis(session_id) or {"status": "none", "result": None}
     status = analysis["status"]
     result = analysis.get("result") or {}
     data = get_session(session_id)

@@ -6,6 +6,7 @@ from pathlib import Path
 import pytest
 
 from core.scenarios import (
+    END_SIGNAL,
     available_difficulties,
     build_system_prompt,
     difficulty_label,
@@ -14,6 +15,7 @@ from core.scenarios import (
     index_by_id,
     load_scammer_prompt,
     load_scenarios,
+    split_end_signal,
     stage_for_round,
     unfilled_placeholders,
 )
@@ -90,3 +92,29 @@ def test_difficulty_labels():
 def test_real_prompt_file_is_used():
     prompt = load_scammer_prompt()
     assert "情景" in prompt or "诈骗" in prompt
+
+
+def test_prompt_carries_end_signal_protocol(scenarios):
+    prompt = build_system_prompt(find_variant(scenarios, "兼职刷单", "basic"), 2)
+    assert END_SIGNAL in prompt
+    assert "系统协议" in prompt
+
+
+def test_split_end_signal_strips_marker():
+    text, ended = split_end_signal("这单就先到这儿，你考虑好了再说。\n<END>\n")
+    assert ended is True
+    assert text == "这单就先到这儿，你考虑好了再说。"
+    assert END_SIGNAL not in text
+
+
+def test_split_end_signal_keeps_normal_reply():
+    text, ended = split_end_signal("你把保证金转到这个账户就行。")
+    assert ended is False
+    assert text == "你把保证金转到这个账户就行。"
+
+
+def test_split_end_signal_handles_empty_and_inline_marker():
+    assert split_end_signal("") == ("", False)
+    text, ended = split_end_signal("好的<END>")
+    assert ended is True
+    assert text == "好的"

@@ -15,6 +15,19 @@ PROMPTS_DIR = PROJECT_ROOT / "prompts"
 DIFFICULTY_LABELS = {"basic": "基础", "advanced": "进阶"}
 SUPPORTED_PROMPTS = ("scammer_v1.md", "scammer_v0.1.md")
 
+# 模型说「这局该结束了」时用的控制信号，避免它用正文宣称结束而系统还在等输入
+END_SIGNAL = "<END>"
+
+END_SIGNAL_PROMPT = (
+    "\n\n【系统协议（必须遵守）】\n"
+    "- 本局什么时候结束由系统判定，你只负责用一句符合人设的话收尾。\n"
+    "- 当你认为这局该结束时（学生识破、拒绝、坚持核实，或已到收尾轮），"
+    f"在回复的最后单独一行输出 {END_SIGNAL}。\n"
+    "- 其他任何情况都不要输出这个标记。\n"
+    "- 不要用文字宣称「本局训练结束」「训练到此结束」，也不要点破这是模拟训练；"
+    "这些提示由系统负责给出。\n"
+)
+
 PLACEHOLDER_PATTERN = re.compile(r"\{[a-z_]+\}")
 
 
@@ -108,7 +121,23 @@ def build_system_prompt(scenario, round_count, template=None):
     prompt = prompt.replace("{opening}", str(scenario.get("opening", "")))
     prompt = prompt.replace("{stages}", json.dumps(scenario.get("stages") or [], ensure_ascii=False))
     prompt = prompt.replace("{red_flags}", json.dumps(scenario.get("red_flags") or [], ensure_ascii=False))
-    return prompt
+    return prompt + END_SIGNAL_PROMPT
+
+
+def split_end_signal(reply):
+    """把模型回复里的结束标记拆出来，返回 (干净正文, 是否结束)。
+
+    约定：模型认为本局结束时，会在最后单独输出 END_SIGNAL；
+    这里去掉标记，正文照常展示，由页面负责真正收尾。
+    """
+    text = reply or ""
+    ended = END_SIGNAL in text
+    if ended:
+        text = text.replace(END_SIGNAL, "")
+    lines = [line.rstrip() for line in text.splitlines()]
+    while lines and not lines[-1].strip():
+        lines.pop()
+    return "\n".join(lines).strip(), ended
 
 
 def unfilled_placeholders(prompt):
