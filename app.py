@@ -58,6 +58,7 @@ from core.scenarios import (
     load_scammer_prompt,
     load_scenarios,
     split_end_signal,
+    structured_flags,
 )
 
 logger = logging.getLogger(__name__)
@@ -87,6 +88,9 @@ PAGE_CSS = """
     mark.evidence-high { background: #fca5a5; box-shadow: inset 0 -2px #dc2626; }
     mark.evidence-medium { background: #fdba74; box-shadow: inset 0 -2px #ea580c; }
     mark.evidence-low { background: #fef08a; box-shadow: inset 0 -2px #ca8a04; }
+    .flag-row { display: flex; gap: 0.6rem; align-items: baseline; padding: 0.35rem 0; border-bottom: 1px dashed #e5e7eb; }
+    .flag-evidence { flex: 1; line-height: 1.7; }
+    .flag-sev { color: #6b7280; font-size: 0.8rem; }
 </style>
 """
 
@@ -690,6 +694,21 @@ elif page == "复盘报告":
     suggestions = collect_suggestions(result.get("judge_results") if status == "completed" else [])
     for index, suggestion in enumerate(suggestions, start=1):
         st.markdown(f"{index}. {suggestion}")
+
+    if scenario is not None:
+        flags = structured_flags(scenario)
+        if flags:
+            st.divider()
+            with st.expander("本场景的结构化风险点（补充标注）"):
+                st.caption("这些句子是本局剧本里预设的危险信号，可以对照自己当时有没有察觉。")
+                for flag in flags:
+                    severity = SEVERITY_LABELS.get(flag["severity"], flag["severity"])
+                    st.markdown(
+                        f'<div class="flag-row">{_judge_chips([flag["label"]], flag["severity"])}'
+                        f'<span class="flag-evidence">{escape_html(flag["evidence"])}</span>'
+                        f'<span class="flag-sev">{severity}</span></div>',
+                        unsafe_allow_html=True,
+                    )
 
     if scenario is not None:
         st.button(
