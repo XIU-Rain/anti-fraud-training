@@ -14,7 +14,7 @@ def main():
     init_db(rebuild=True)          # 先重建，保证每次结果一致
 
     user_id = add_user("测试用户小张")                       # 虚构昵称
-    session_id = create_session(user_id, scenario_id="S01", difficulty="easy")
+    session_id = create_session(user_id, scenario_id="refund_basic_01", difficulty="basic")
 
     add_message(session_id, "user", "我收到一条中奖短信，说我中了 5000 元，要点链接填银行卡。",
                 latency_ms=120)

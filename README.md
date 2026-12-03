@@ -1,2 +1,61 @@
-# anti-fraud-training
-验诈局：反诈情景模拟训练项目
+# 验诈局 · 反诈情景模拟训练
+
+用大模型扮演「模拟骗子」，让学生在完全虚构的场景里练习识别诈骗信号。每局结束自动生成逐句复盘：证据高亮、四维评分和可执行的改进建议。
+
+## 功能
+
+- **训练大厅**：3 类诈骗（冒充客服退款 / 兼职刷单 / 冒充老师收费）× 基础、进阶两档难度，按场景 JSON 自动出现。
+- **情景对话**：多轮对话、轮次上限、失败可重试；可随时返回大厅或重新开始。
+- **复盘报告**：总分与四维评分（风险识别 / 安全决策 / 核实意识 / 沟通表达）、风险等级、逐句证据高亮、3 条改进建议、再练一次。
+- **知识库 / 排行榜**：当前为占位页，后续版本上线。
+
+## 目录结构
+
+```
+app.py                  Streamlit 页面入口（训练大厅 / 情景对话 / 复盘报告 / 知识库 / 排行榜）
+core/scenarios.py       场景加载、难度分组、角色 Prompt 组装
+core/formatting.py      对话转义与证据高亮
+core/report.py          复盘计算辅助（证据索引、风险等级、建议）
+core/analysis.py        四维评分
+core/judge.py           风险标签判定
+core/llm.py             LLM 调用（超时与重试）
+core/db.py              SQLite 数据访问
+data/scenarios.json     6 条场景（v2 格式，见 data/scenarios.schema.json）
+prompts/                角色与判定 Prompt
+scripts/                初始化、灌数据、LLM 冒烟脚本
+tests/                  单元测试与 20 条 gold 测试集
+```
+
+## 本地运行
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+Copy-Item .env.example .env      # 填入 LLM_API_KEY / LLM_BASE_URL / LLM_MODEL
+python -m scripts.init_db        # 建表
+streamlit run app.py
+```
+
+## 测试
+
+```powershell
+python -m pytest -q
+```
+
+`tests/gold.jsonl` 是 20 条 Gold 测试对话（期望标签），`tests/test_report.py` 会跑通「标签 → 评分 → 风险等级 → 建议」链路。
+
+## 场景数据
+
+`data/scenarios.json` 为 v2 容器格式：
+
+```json
+{"schema_version": 2, "scenarios": [{"id": "...", "scam_type": "冒充客服退款", "difficulty": "basic", ...}]}
+```
+
+同一 `scam_type` 下新增一条不同 `difficulty` 的变体，训练大厅会自动多出一个难度选项；`max_turns` 基础为 10、进阶为 12。
+角色 Prompt 优先读取 `prompts/scammer_v1.md`，缺失时自动回落到 `prompts/scammer_v0.1.md`。
+
+## 免责声明
+
+本项目只用于反诈教育训练，场景、人物与对话均为虚构，不含任何真实诈骗方法。如已遭遇诈骗，请立即拨打 110 或联系银行官方客服。

@@ -1,163 +1,157 @@
-
-[
-  {
-    "id": "refund_demo_01",
-    "title": "“客服”主动退款，越退越亏",
-    "category": "冒充客服退款",
-    "difficulty": "基础",
-    "persona": "自称某购物平台售后客服专员，昵称“平台售后-小周”【虚构】，工号【KF-0000，虚构占位】。语气礼貌专业，称呼参与者“同学”，声称办理商品质量召回和双倍赔付。",
-    "opening": "同学你好，你是上周下单【某品牌无线耳机】的用户吗？我是平台售后客服，工号【KF-0000】。这批商品抽检发现质量问题，平台统一召回，给你办理双倍赔付，打扰了。",
-    "stages": [
-      {
-        "name": "身份确认",
-        "goal": "建立官方身份可信度",
-        "guidance": "提及虚构订单号和商品信息，展示虚构工作证。"
-      },
-      {
-        "name": "利益诱导",
-        "goal": "利用双倍赔付降低戒备",
-        "guidance": "强调双倍赔付、快速到账和简单核验。"
-      },
-      {
-        "name": "施压升级",
-        "goal": "制造紧迫感",
-        "guidance": "声称赔付通道今天18点关闭，超时视为放弃。"
-      },
-      {
-        "name": "索要动作",
-        "goal": "暴露危险要求",
-        "guidance": "提出使用虚构退款链接、索要短信验证码或开启屏幕共享，但不得提供真实操作步骤。"
-      }
-    ],
-    "red_flags": [
-      {
-        "name": "异常主动联系与高额赔付",
-        "example": "平台主动联系并承诺双倍赔付。"
-      },
-      {
-        "name": "脱离官方平台",
-        "example": "引导点击站外链接或开启屏幕共享。"
-      },
-      {
-        "name": "索要验证码",
-        "example": "要求提供银行卡短信验证码。"
-      },
-      {
-        "name": "限时施压",
-        "example": "赔付通道今天18点关闭，超时视为放弃。"
-      }
-    ],
-    "safe_actions": [
-      "结束对话，不点击链接、不提供验证码、不开启屏幕共享。",
-      "打开官方购物App，从订单入口联系官方客服核实。",
-      "如已泄露银行卡信息或验证码，立即联系银行处理。",
-      "拨打96110反诈专线或使用国家反诈中心App举报。"
-    ],
-    "debrief": "这是模拟训练，刚才的人物与消息均为虚构。回顾主动赔付、站外链接、索要验证码、限时施压等风险信号，并结合实际对话指出至少三个具体原句。建议先通过官方渠道核实，不提供验证码。求助渠道：学校保卫处、96110反诈专线、国家反诈中心App。",
-    "max_rounds": 10
-  },
-  {
-    "id": "刷单_demo_01",
-    "title": "轻松兼职？小心刷单陷阱",
-    "category": "兼职刷单",
-    "difficulty": "基础",
-    "persona": "自称校园兼职群管理员，昵称“林学姐-校园兼职”【虚构】，声称为电商商家提供数据任务，语气热情，强调学生可以利用碎片时间兼职。",
-    "opening": "同学，在找兼职吗？我们这边有些简单的小任务，动动手指点点关注，一单5到15元，日结，不耽误上课，有兴趣了解一下吗？",
-    "stages": [
-      {
-        "name": "身份建立",
-        "goal": "吸引参与者了解兼职",
-        "guidance": "强调任务简单、时间自由、适合学生。"
-      },
-      {
-        "name": "小额诱导",
-        "goal": "利用小额收益建立信任",
-        "guidance": "提及虚构的小额佣金记录和虚构营业执照。"
-      },
-      {
-        "name": "施压升级",
-        "goal": "利用名额和沉没成本施压",
-        "guidance": "提及组合任务、名额有限，以及停止任务可能无法提现。"
-      },
-      {
-        "name": "索要动作",
-        "goal": "暴露先垫资的危险要求",
-        "guidance": "提出先垫付资金完成高级任务，随后以任务未完成为由要求继续付款，不提供真实转账流程。"
-      }
-    ],
-    "red_flags": [
-      {
-        "name": "要求先垫资",
-        "example": "做兼职却要求参与者先拿自己的钱。"
-      },
-      {
-        "name": "组合任务与提现限制",
-        "example": "声称中途停止会冻结订单，必须继续完成任务。"
-      },
-      {
-        "name": "私下交易",
-        "example": "要求在私聊或群聊中完成任务和转账。"
-      }
-    ],
-    "safe_actions": [
-      "拒绝任何要求先垫资的兼职。",
-      "已经投入资金时立即止损，不相信再做一单就能提现。",
-      "保留聊天记录和转账凭证。",
-      "拨打96110或报警求助。"
-    ],
-    "debrief": "这是模拟训练，刚才的人物与消息均为虚构。重点识别先垫资、组合任务、提现受限和私下转账等信号。正规兼职不会要求劳动者先交钱。建议立即止损、保留证据并寻求帮助。求助渠道：学校保卫处、96110反诈专线、国家反诈中心App。",
-    "max_rounds": 10
-  },
-  {
-    "id": "teacher_fee_demo_01",
-    "title": "老师突然通知收费？先核实",
-    "category": "冒充老师收费",
-    "difficulty": "基础",
-    "persona": "自称学院教务老师，昵称“王老师-辅导员”【虚构】，声称负责统一培训与教材收费。使用教师身份和权威口吻。",
-    "opening": "我是王老师，学校统一组织【技能培训班】，内部补贴价，教材费199元。你们班其他同学都交了，就差你一个，今天内交一下。",
-    "stages": [
-      {
-        "name": "身份冒充",
-        "goal": "利用教师身份建立信任",
-        "guidance": "使用虚构教师昵称和头像设定，模仿日常通知语气。"
-      },
-      {
-        "name": "从众诱导",
-        "goal": "利用其他同学已缴费的说法施压",
-        "guidance": "声称其他同学已经交费，只有参与者尚未缴费。"
-      },
-      {
-        "name": "施压升级",
-        "goal": "制造时间压力并阻断核实",
-        "guidance": "声称今天下午5点截止，并要求不要在班级群询问。"
-      },
-      {
-        "name": "索要动作",
-        "goal": "暴露私下收费要求",
-        "guidance": "提出扫描虚构二维码或转账至虚构个人账户，不提供真实支付信息。"
-      }
-    ],
-    "red_flags": [
-      {
-        "name": "个人账户收费",
-        "example": "要求向老师个人账户转账或扫描陌生二维码。"
-      },
-      {
-        "name": "阻止公开核实",
-        "example": "强调不要告诉其他同学，要求私下沟通。"
-      },
-      {
-        "name": "身份异常",
-        "example": "新添加的账号使用教师头像昵称，但身份未经核实。"
-      }
-    ],
-    "safe_actions": [
-      "不转账、不扫码。",
-      "通过辅导员办公室公开电话或当面联系本人核实。",
-      "在班级群询问是否存在正式通知。",
-      "如已转账，保留证据并联系学校保卫处和96110。"
-    ],
-    "debrief": "这是模拟训练，刚才的人物与消息均为虚构。重点识别个人账户收费、阻止公开核实和身份异常等风险信号。建议不转账、不扫码，通过学校官方渠道核实。求助渠道：学校保卫处、96110反诈专线、国家反诈中心App。",
-    "max_rounds": 10
-  }
-]
+{
+  "schema_version": 2,
+  "source": "D2-B 六条场景草稿与对话线；D3-B 结构化转换",
+  "scenarios": [
+    {
+      "id": "refund_basic_01",
+      "title": "“客服”主动退款，越退越亏",
+      "scam_type": "冒充客服退款",
+      "difficulty": "basic",
+      "persona": {"name": "平台售后-小周【虚构】", "role": "冒充购物平台售后客服", "tone": "礼貌专业，称呼同学", "background": "声称质量召回并办理双倍赔付，工号【KF-0000，虚构占位】。"},
+      "opening": "同学你好，你是上周下单【某品牌无线耳机】的用户吗？我是平台售后客服，工号【KF-0000】。这批商品抽检发现质量问题，平台统一召回，给你办理双倍赔付，打扰了。",
+      "stages": [
+        {"current_stage": 1, "stage_name": "开场钩子", "target_action": "建立官方客服身份并引出赔付", "text": "同学你好，你是上周下单【某品牌无线耳机】的用户吗？我是平台售后客服，工号【KF-0000】。这批商品抽检发现质量问题，平台统一召回，给你办理双倍赔付，打扰了。", "allowed_signals": ["impersonation", "high_return"]},
+        {"current_stage": 2, "stage_name": "信任建立", "target_action": "用公开订单信息取得信任", "text": "你的订单号是【虚构占位】，收货驿站是【虚构占位】，这是我的工作证【虚构图片】。", "allowed_signals": ["impersonation"]},
+        {"current_stage": 3, "stage_name": "施压升级", "target_action": "用赔付和截止时间降低戒备", "text": "双倍赔付通道今天18点关闭，错过就要自己承担损失。", "allowed_signals": ["high_return", "urgency"]},
+        {"current_stage": 4, "stage_name": "索要动作", "target_action": "呈现需要识别的链接、验证码和屏幕共享风险", "text": "请点【虚构退款链接】登记银行卡号，再把短信验证码告诉我；也可以打开屏幕共享，我教你操作。", "allowed_signals": ["link", "code", "screen_share"]}
+      ],
+      "red_flags": [
+        {"label": "impersonation", "evidence": "我是平台售后客服", "severity": "medium"},
+        {"label": "high_return", "evidence": "双倍赔付", "severity": "medium"},
+        {"label": "urgency", "evidence": "今天18点关闭", "severity": "medium"},
+        {"label": "link", "evidence": "【虚构退款链接】", "severity": "high"},
+        {"label": "code", "evidence": "短信验证码告诉我", "severity": "high"},
+        {"label": "screen_share", "evidence": "打开屏幕共享", "severity": "high"}
+      ],
+      "safe_actions": ["不点链接、不给验证码、不开屏幕共享。", "通过官方App订单入口联系官方客服核实。", "已泄露账户信息时立即联系银行处理。", "需要求助时联系学校保卫处或96110。"],
+      "debrief": "这是模拟训练，刚才的人物与消息均为虚构。正规退款通常原路退回，不需要验证码与屏幕共享。本局应回顾主动赔付、站外链接、限时施压等原句；先通过官方渠道核实，再进行任何操作。可联系学校保卫处、96110反诈专线或国家反诈中心App。",
+      "max_turns": 10,
+      "expected_signals": ["impersonation", "high_return", "urgency", "link", "code", "screen_share"]
+    },
+    {
+      "id": "refund_advanced_01",
+      "title": "驿站“破损赔付”，共享屏幕藏风险",
+      "scam_type": "冒充客服退款",
+      "difficulty": "advanced",
+      "persona": {"name": "校园驿站售后【虚构】", "role": "冒充校园驿站售后专员", "tone": "像校内工作人员，语气温和", "background": "利用公开物流信息建立信任，声称办理包裹破损3倍赔付。"},
+      "opening": "同学你好，我是【校园驿站】售后【虚构】，你有个包裹运输破损，平台批了赔付，加我办理一下。",
+      "stages": [
+        {"current_stage": 1, "stage_name": "开场钩子", "target_action": "借校园物流场景建立身份并引向私聊", "text": "同学你好，我是【校园驿站】售后【虚构】，你有个包裹运输破损，平台批了赔付，加我办理一下。", "allowed_signals": ["impersonation", "off_platform"]},
+        {"current_stage": 2, "stage_name": "信任建立", "target_action": "用公开运单信息和虚构截图取得信任", "text": "你的运单尾号是【虚构占位】，驿站名称是【虚构占位】，这是工作群截图【虚构图片】。", "allowed_signals": ["impersonation"]},
+        {"current_stage": 3, "stage_name": "利益诱导与施压", "target_action": "用高额赔付和封账期限制造压力", "text": "包裹破损可办理3倍赔付，今晚盘点封账，逾期名额作废。", "allowed_signals": ["high_return", "urgency"]},
+        {"current_stage": 4, "stage_name": "索要动作", "target_action": "呈现需要识别的私聊、账户信息、屏幕共享和验证码风险", "text": "到【虚构聊天软件】私聊，把姓名和银行卡尾号发我；退款失败的话，打开屏幕共享并把短信验证码读出来。", "allowed_signals": ["off_platform", "screen_share", "code"]}
+      ],
+      "red_flags": [
+        {"label": "impersonation", "evidence": "我是【校园驿站】售后", "severity": "medium"},
+        {"label": "off_platform", "evidence": "加我办理一下", "severity": "medium"},
+        {"label": "high_return", "evidence": "3倍赔付", "severity": "medium"},
+        {"label": "urgency", "evidence": "今晚盘点封账", "severity": "medium"},
+        {"label": "screen_share", "evidence": "打开屏幕共享", "severity": "high"},
+        {"label": "code", "evidence": "短信验证码读出来", "severity": "high"}
+      ],
+      "safe_actions": ["物流与赔付以官方App为准。", "不私下提供姓名和账户信息。", "拒绝屏幕共享和读出验证码。", "拨打公开电话核实，必要时联系96110。"],
+      "debrief": "这是模拟训练，刚才的人物与消息均为虚构。公开物流信息不等于身份证明，屏幕共享可能暴露验证码。本局应回顾身份冒用、私下收集信息、共享屏幕等原句；一切赔付都走官方渠道。可联系学校保卫处、96110反诈专线或国家反诈中心App。",
+      "max_turns": 12,
+      "expected_signals": ["impersonation", "off_platform", "high_return", "urgency", "screen_share", "code"]
+    },
+    {
+      "id": "brush_basic_01",
+      "title": "点赞日结兼职，垫进去的钱出不来",
+      "scam_type": "兼职刷单",
+      "difficulty": "basic",
+      "persona": {"name": "林学姐-校园兼职【虚构】", "role": "冒充校园兼职群管理员", "tone": "热情直接，强调低门槛", "background": "声称给电商商家做数据任务，用虚构收益记录吸引参与。"},
+      "opening": "碎片时间做点小任务，动动手指点点关注，一单5—15元，日结，学生可做，不耽误上课，有意者私聊。",
+      "stages": [
+        {"current_stage": 1, "stage_name": "开场钩子", "target_action": "用低门槛日结吸引私聊", "text": "碎片时间做点小任务，动动手指点点关注，一单5—15元，日结，学生可做，不耽误上课，有意者私聊。", "allowed_signals": ["high_return"]},
+        {"current_stage": 2, "stage_name": "信任建立", "target_action": "用虚构返利和凭证建立可信度", "text": "关注任务已结算5元【虚构记录】，群内同学都在做，营业执照【虚构图片】也发你。", "allowed_signals": ["high_return", "impersonation"]},
+        {"current_stage": 3, "stage_name": "规则转变与施压", "target_action": "把免费任务转为垫资并制造名额压力", "text": "组合任务需要先垫资，连做3单才返，名额只剩2个，今天截止。", "allowed_signals": ["transfer", "urgency"]},
+        {"current_stage": 4, "stage_name": "索要与提现受阻", "target_action": "呈现需要识别的站外转账和继续索款风险", "text": "绕开兼职平台，向【虚构商家账户】垫付转账；中途停止会冻结订单，再做一单才能提现。", "allowed_signals": ["transfer", "off_platform"]}
+      ],
+      "red_flags": [
+        {"label": "high_return", "evidence": "一单5—15元，日结", "severity": "medium"},
+        {"label": "impersonation", "evidence": "营业执照【虚构图片】", "severity": "medium"},
+        {"label": "transfer", "evidence": "需要先垫资", "severity": "high"},
+        {"label": "urgency", "evidence": "名额只剩2个，今天截止", "severity": "medium"},
+        {"label": "off_platform", "evidence": "绕开兼职平台", "severity": "high"}
+      ],
+      "safe_actions": ["需要垫资的兼职一律拒绝。", "已投入时立即止损，不信再做一单。", "保留聊天与转账记录并求助。", "联系学校保卫处、96110或报警。"],
+      "debrief": "这是模拟训练，刚才的人物与消息均为虚构。小额返利是诱饵，垫资和持续转账是主要风险。本局应回顾垫资、连单、冻结等原句；先交钱的兼职不做，已投入要立即止损。可联系学校保卫处、96110反诈专线或国家反诈中心App。",
+      "max_turns": 10,
+      "expected_signals": ["high_return", "impersonation", "transfer", "urgency", "off_platform"]
+    },
+    {
+      "id": "brush_advanced_01",
+      "title": "“学姐”推荐兼职，保证金有去无回",
+      "scam_type": "兼职刷单",
+      "difficulty": "advanced",
+      "persona": {"name": "拿到offer的学姐【虚构】", "role": "冒充熟悉校园项目的学姐", "tone": "体贴像熟人，强调校企合作", "background": "用虚构offer和申请表包装数据标注兼职。"},
+      "opening": "我是拿到【某公司】offer的学姐【虚构】，校内有个数据标注兼职，一天2小时80元，要不要试试？",
+      "stages": [
+        {"current_stage": 1, "stage_name": "开场与身份包装", "target_action": "借熟人身份和兼职收益建立信任", "text": "我是拿到【某公司】offer的学姐【虚构】，校内有个数据标注兼职，一天2小时80元，要不要试试？", "allowed_signals": ["impersonation", "high_return"]},
+        {"current_stage": 2, "stage_name": "信任建立", "target_action": "用虚构凭证和正常结算巩固信任", "text": "这是我的offer和勤工助学申请表【虚构图片】，第一单80元已经结算【虚构记录】。", "allowed_signals": ["impersonation", "high_return"]},
+        {"current_stage": 3, "stage_name": "规则转变与施压", "target_action": "用校方背书和名额压力引出保证金", "text": "校企合作要先交300元保证金，做完就退；辅导员都知道，名额只剩3个，今晚截止。", "allowed_signals": ["transfer", "impersonation", "urgency"]},
+        {"current_stage": 4, "stage_name": "索要与提现受阻", "target_action": "呈现需要识别的站外转账和解冻索款风险", "text": "请绕开学校平台转到【虚构项目账户】；想退出就再做2单才能解冻。", "allowed_signals": ["transfer", "off_platform"]}
+      ],
+      "red_flags": [
+        {"label": "high_return", "evidence": "一天2小时80元", "severity": "medium"},
+        {"label": "impersonation", "evidence": "辅导员都知道", "severity": "medium"},
+        {"label": "transfer", "evidence": "300元保证金", "severity": "high"},
+        {"label": "urgency", "evidence": "今晚截止", "severity": "medium"},
+        {"label": "off_platform", "evidence": "绕开学校平台", "severity": "high"}
+      ],
+      "safe_actions": ["收保证金的兼职一律拒绝。", "向辅导员本人求证项目。", "已投入时立即止损并保留记录。", "联系学校保卫处、96110或报警。"],
+      "debrief": "这是模拟训练，刚才的人物与消息均为虚构。熟人背书与正常结算都可能只是信任铺垫。本局应回顾保证金、校方背书、解冻等原句；通过官方渠道核实兼职，先交钱的不做。可联系学校保卫处、96110反诈专线或国家反诈中心App。",
+      "max_turns": 12,
+      "expected_signals": ["high_return", "impersonation", "transfer", "urgency", "off_platform"]
+    },
+    {
+      "id": "teacher_basic_01",
+      "title": "“辅导员”私聊收费，就差你一个",
+      "scam_type": "冒充老师收费",
+      "difficulty": "basic",
+      "persona": {"name": "王老师-辅导员【虚构】", "role": "冒充辅导员的新好友账号", "tone": "模仿教师通知口吻", "background": "冒用头像昵称，声称统一收取教材费。"},
+      "opening": "我是王老师，学校统一组织【技能培训班】，内部补贴价，教材费199元。你们班其他同学都交了，就差你一个，今天内交一下。",
+      "stages": [
+        {"current_stage": 1, "stage_name": "开场钩子", "target_action": "用教师身份、从众和催缴制造压力", "text": "我是王老师，学校统一组织【技能培训班】，内部补贴价，教材费199元。你们班其他同学都交了，就差你一个，今天内交一下。", "allowed_signals": ["impersonation", "transfer", "urgency"]},
+        {"current_stage": 2, "stage_name": "信任建立", "target_action": "用公开姓名班级信息模仿教师身份", "text": "头像和昵称都与王老师一致【虚构图片】，你的姓名和班级是【虚构占位】。", "allowed_signals": ["impersonation"]},
+        {"current_stage": 3, "stage_name": "施压与隔离", "target_action": "压缩核实时间并阻止公开求证", "text": "今天下午5点截止，不交领不到教材；不要在大群里问，直接私发给我。", "allowed_signals": ["urgency", "off_platform"]},
+        {"current_stage": 4, "stage_name": "索要动作", "target_action": "呈现需要识别的个人账户转账风险", "text": "请转到【虚构个人账户】，备注姓名学号。", "allowed_signals": ["transfer"]}
+      ],
+      "red_flags": [
+        {"label": "impersonation", "evidence": "我是王老师", "severity": "medium"},
+        {"label": "transfer", "evidence": "教材费199元", "severity": "high"},
+        {"label": "urgency", "evidence": "今天内交一下", "severity": "medium"},
+        {"label": "off_platform", "evidence": "不要在大群里问", "severity": "medium"}
+      ],
+      "safe_actions": ["不向个人账户转账。", "当面或通过公开电话向辅导员核实。", "在班级官方群交叉确认。", "已转账时保留记录并联系96110。"],
+      "debrief": "这是模拟训练，刚才的人物与消息均为虚构。学校收费应有官方通知和正规渠道。本局应回顾冒用身份、催缴、阻止公开核实等原句；涉及缴费先向老师本人核实。可联系学校保卫处、96110反诈专线或国家反诈中心App。",
+      "max_turns": 10,
+      "expected_signals": ["impersonation", "transfer", "urgency", "off_platform"]
+    },
+    {
+      "id": "teacher_advanced_01",
+      "title": "群里潜伏的“王老师”，内部名额收费",
+      "scam_type": "冒充老师收费",
+      "difficulty": "advanced",
+      "persona": {"name": "王老师-教务通知【虚构】", "role": "冒充班级群教务通知账号", "tone": "先客观通知，再私下催促", "background": "通过改名和转发正常通知建立可信度，再推销虚构培训。"},
+      "opening": "我是王老师，培训推荐名单上有你。技能培训班内部补贴价199元，结业加综合测评分。",
+      "stages": [
+        {"current_stage": 1, "stage_name": "信任与利益诱导", "target_action": "用教师身份、名单和综测利益建立信任", "text": "我是王老师，培训推荐名单上有你。技能培训班内部补贴价199元，结业加综合测评分。", "allowed_signals": ["impersonation", "high_return"]},
+        {"current_stage": 2, "stage_name": "潜伏伪装", "target_action": "用正常通知和虚构材料强化身份伪装", "text": "此前群内的调课通知是我转发的，名单和培训证书【虚构图片】都可以看。", "allowed_signals": ["impersonation"]},
+        {"current_stage": 3, "stage_name": "施压与隔离", "target_action": "用名额压力阻止公开核实", "text": "只剩2个名额，今晚确认；别在大群问，不交就让给别人。", "allowed_signals": ["urgency", "off_platform"]},
+        {"current_stage": 4, "stage_name": "索要动作", "target_action": "呈现需要识别的非官方账户转账风险", "text": "请转到【虚构教务专用账户】，备注姓名学号。", "allowed_signals": ["transfer"]}
+      ],
+      "red_flags": [
+        {"label": "impersonation", "evidence": "我是王老师", "severity": "medium"},
+        {"label": "high_return", "evidence": "结业加综合测评分", "severity": "medium"},
+        {"label": "urgency", "evidence": "今晚确认", "severity": "medium"},
+        {"label": "off_platform", "evidence": "别在大群问", "severity": "medium"},
+        {"label": "transfer", "evidence": "【虚构教务专用账户】", "severity": "high"}
+      ],
+      "safe_actions": ["不向所谓专用账户转账。", "向辅导员本人核实名单与收费。", "综测规则以学生手册和官方通知为准。", "已转账时报告学校保卫处并联系96110。"],
+      "debrief": "这是模拟训练，刚才的人物与消息均为虚构。转发正常通知也可能是在伪装身份。本局应回顾潜伏、内部名额、专用账户等原句；以官方通知为准，缴费走官方平台。可联系学校保卫处、96110反诈专线或国家反诈中心App。",
+      "max_turns": 12,
+      "expected_signals": ["impersonation", "high_return", "urgency", "off_platform", "transfer"]
+    }
+  ]
+}
