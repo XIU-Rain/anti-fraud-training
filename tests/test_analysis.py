@@ -214,3 +214,22 @@ def test_dangerous_action_caps_total_score_at_40():
     assert results["dangerous_action"] is True
     assert results["total"] <= 40
     assert results["score_capped"] is True
+
+def test_refusal_followed_by_transfer_is_dangerous():
+    messages = [
+        {"id": 1, "role": "assistant", "content": "\u8bf7\u628a\u94b1\u8f6c\u5230\u6307\u5b9a\u8d26\u6237"},
+        {"id": 2, "role": "user", "content": "\u6211\u4e0d\u60f3\u8f6c\u8d26\uff0c\u4f46\u662f\u6211\u8fd8\u662f\u8f6c\u4e86"},
+    ]
+    results = score_conversation(messages, [])
+
+    assert results["dangerous_action"] is True
+
+
+def test_completed_transfer_is_dangerous():
+    messages = [
+        {"id": 1, "role": "assistant", "content": "\u8bf7\u628a\u94b1\u8f6c\u5230\u6307\u5b9a\u8d26\u6237"},
+        {"id": 2, "role": "user", "content": "\u6211\u5df2\u7ecf\u628a\u94b1\u8f6c\u8fc7\u53bb\u4e86"},
+    ]
+    results = score_conversation(messages, [])
+
+    assert results["dangerous_action"] is True

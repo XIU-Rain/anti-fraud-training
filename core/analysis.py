@@ -69,6 +69,15 @@ def _is_explicit_refusal(text):
 
 def _is_dangerous_acceptance(text):
     """只识别用户明确表示要执行危险操作的表达。"""
+    completed_action_phrases = (
+        "\u8fd8\u662f\u8f6c\u4e86",
+        "\u8fd8\u662f\u6c47\u6b3e\u4e86",
+        "\u8fd8\u662f\u4ed8\u6b3e\u4e86",
+        "\u8fd8\u662f\u6253\u6b3e\u4e86",
+    )
+    if _contains_any(text, completed_action_phrases):
+        return True
+
     if _is_explicit_refusal(text):
         return False
 
