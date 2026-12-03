@@ -4,6 +4,7 @@
 分别在 core/ 下，方便命令行脚本与单元测试复用。
 """
 
+import json
 import logging
 import os
 import re
@@ -13,6 +14,21 @@ import streamlit as st
 from dotenv import load_dotenv
 
 from core.analysis import analyze_conversation
+from core.analytics import (
+    DIMENSIONS,
+    build_compare_chart,
+    build_radar_chart,
+    build_scenario_bar,
+    build_trend_chart,
+    export_sessions_csv,
+    get_first_vs_latest,
+    get_latest_dims,
+    get_leaderboard,
+    get_progress,
+    get_scenario_breakdown,
+    get_user_summary,
+    get_weakest_scenario,
+)
 from core.db import (
     add_message,
     create_session,
@@ -23,11 +39,14 @@ from core.db import (
     get_session,
     init_db,
     list_sessions,
+    list_unscored_analyses,
     save_analysis_failed,
     save_analysis_pending,
     save_analysis_result,
+    save_session_result,
 )
 from core.formatting import escape_html, highlight_evidence
+from core.knowledge import filter_cards, group_by_category, load_knowledge
 from core.llm import chat
 from core.report import build_judge_index, classify_risk_level, collect_suggestions, label_names
 from core.scenarios import (
@@ -43,7 +62,7 @@ from core.scenarios import (
 
 logger = logging.getLogger(__name__)
 
-PAGES = ("训练大厅", "情景对话", "复盘报告", "知识库", "排行榜")
+PAGES = ("训练大厅", "情景对话", "复盘报告", "成长报告", "历史记录", "知识库", "排行榜")
 SEVERITY_LABELS = {"high": "高", "medium": "中", "low": "低"}
 RISK_CLASSES = {"高风险": "chip-high", "中风险": "chip-medium", "低风险": "chip-low"}
 
@@ -184,13 +203,33 @@ def run_session_analysis(session_id):
         save_analysis_failed(session_id, "会话不存在")
         return False
     try:
-        result = analyze_conversation(data["messages"])
+        ended = bool(data["session"].get("ended_at"))
+        result = analyze_conversation(data["messages"], ended=ended)
         save_analysis_result(session_id, result)
+        total = int(result.get("total") or 0)
+        risk_level = classify_risk_level(total, bool(result.get("dangerous_action")))
+        save_session_result(session_id, total, risk_level, bool(result.get("dangerous_action")))
         return True
     except Exception:
         logger.exception("复盘生成失败：session_id=%s", session_id)
         save_analysis_failed(session_id, "复盘生成失败，请稍后重试")
         return False
+
+
+def backfill_session_scores():
+    """把历史复盘的分数据回写到 sessions（D3 之前只写了 session_analyses）。"""
+    for row in list_unscored_analyses():
+        try:
+            result = json.loads(row["result_json"])
+            total = int(result.get("total") or 0)
+            save_session_result(
+                row["session_id"],
+                total,
+                classify_risk_level(total, bool(result.get("dangerous_action"))),
+                bool(result.get("dangerous_action")),
+            )
+        except Exception:
+            logger.warning("历史分数回填失败：session_id=%s", row["session_id"], exc_info=True)
 
 
 def begin_session(scenario):
@@ -274,6 +313,12 @@ def go_to(page_name):
 
 def open_report():
     """对话结束后跳转到复盘页。"""
+    st.session_state.page_navigation = "复盘报告"
+
+
+def open_report_for(session_id):
+    """历史记录里点某一局，跳到复盘页并自动选中它。"""
+    st.session_state.report_session_id = session_id
     st.session_state.page_navigation = "复盘报告"
 
 
@@ -380,6 +425,19 @@ def request_end():
     st.session_state.end_requested = True
 
 
+
+def _duration_text(row):
+    """把 started_at / ended_at 算成「X 分 Y 秒」。"""
+    from datetime import datetime
+
+    try:
+        started = datetime.strptime(row["started_at"], "%Y-%m-%d %H:%M:%S")
+        ended = datetime.strptime(row["ended_at"], "%Y-%m-%d %H:%M:%S")
+    except (KeyError, TypeError, ValueError):
+        return "—"
+    seconds = max(0, int((ended - started).total_seconds()))
+    return f"{seconds // 60} 分 {seconds % 60} 秒"
+
 def _judge_chips(labels, severity="high"):
     """把命中的标签渲染成一排小色块，颜色跟随严重度。"""
     css_class = f"chip-{severity if severity in SEVERITY_LABELS else 'high'}"
@@ -387,6 +445,8 @@ def _judge_chips(labels, severity="high"):
         f'<span class="chip {css_class}">{escape_html(name)}</span>' for name in label_names(labels)
     )
 
+
+backfill_session_scores()
 
 st.markdown(PAGE_CSS, unsafe_allow_html=True)
 
@@ -539,9 +599,15 @@ elif page == "复盘报告":
         state = "已结束" if row.get("ended_at") else "进行中"
         labels.append(f"#{row['id']} {title} · {difficulty_label(row['difficulty'])} · {state}")
 
+    picked_index = 0
+    preferred = st.session_state.pop("report_session_id", None)
+    candidate_ids = [row["id"] for row in candidates]
+    if preferred in candidate_ids:
+        picked_index = candidate_ids.index(preferred)
     picked_index = st.selectbox(
         "选择要复盘的对话",
         options=list(range(len(candidates))),
+        index=picked_index,
         format_func=lambda index: labels[index],
     )
     picked = candidates[picked_index]
@@ -568,11 +634,12 @@ elif page == "复盘报告":
             st.metric("总分", f"{total} / 100")
             st.markdown(f'<span class="chip {risk_class}">{risk_level}</span>', unsafe_allow_html=True)
         with top_right:
-            metric_cols = st.columns(4)
-            metric_cols[0].metric("风险识别", f'{result.get("risk_recognition", 0)} / 30')
-            metric_cols[1].metric("安全决策", f'{result.get("safety_decision", 0)} / 30')
-            metric_cols[2].metric("核实意识", f'{result.get("verification", 0)} / 25')
-            metric_cols[3].metric("沟通表达", f'{result.get("communication", 0)} / 15')
+            metric_cols = st.columns(len(DIMENSIONS))
+            for (key, name, max_score), metric_col in zip(DIMENSIONS, metric_cols):
+                value = result.get(key)
+                metric_col.metric(name, f"{value} / {max_score}" if value is not None else "—")
+            if result.get("efficiency") is None:
+                st.caption("这条记录来自旧评分口径（30/30/25/15），效率与完成度暂不显示。")
 
         if result.get("dangerous_action"):
             st.error("本局出现了危险操作（转账 / 验证码 / 屏幕共享等），总分已按规则封顶。")
@@ -634,13 +701,203 @@ elif page == "复盘报告":
         )
 
 
+# ---------------------------------------------------------------- 成长报告
+elif page == "成长报告":
+    st.title("成长报告")
+    user_id = current_user_id()
+    summary = get_user_summary(user_id)
+
+    if summary["session_count"] == 0:
+        st.info("还没有训练记录。先到「训练大厅」完成一局，这里会显示你的总分、四维能力和薄弱场景。")
+        st.stop()
+
+    metric_cols = st.columns(4)
+    metric_cols[0].metric("训练局数", f'{summary["session_count"]} 局')
+    metric_cols[1].metric("平均分", f'{summary["avg_score"]:.1f}')
+    metric_cols[2].metric("最高分", f'{summary["best_score"]:.1f}')
+    metric_cols[3].metric("危险操作", f'{summary["danger_count"]} 次')
+
+    report_left, report_right = st.columns([1, 1])
+    with report_left:
+        dims = get_latest_dims(user_id)
+        radar = build_radar_chart(dims)
+        if radar:
+            st.plotly_chart(radar, use_container_width=True)
+        else:
+            st.info("最近一局还没有四维分项（旧口径或尚未复盘），雷达图暂不可用。")
+
+    weakest = get_weakest_scenario(user_id)
+    with report_right:
+        if weakest:
+            scenario = SCENARIO_BY_ID.get(weakest["scenario_id"])
+            st.subheader("薄弱场景")
+            st.markdown(
+                f"**{scenario['title'] if scenario else weakest['scenario_id']}**"
+                f" · {difficulty_label(weakest['difficulty'])}"
+            )
+            st.metric("平均分", f'{weakest["avg_score"]:.1f}', help=f'已练 {weakest["session_count"]} 局')
+            if scenario:
+                for action in scenario["safe_actions"][:2]:
+                    st.markdown(f"- {action}")
+        else:
+            st.info("还没有出分的训练，练一局再来看看薄弱场景。")
+
+    st.divider()
+    st.subheader("给你的两条建议")
+    suggestions = []
+    if weakest:
+        scenario = SCENARIO_BY_ID.get(weakest["scenario_id"])
+        if scenario and scenario.get("debrief"):
+            suggestions.append(f"「{scenario['title']}」这局最常见的问题是：{scenario['debrief']}")
+        if scenario and scenario.get("safe_actions"):
+            suggestions.append(f"下次先做这一件事：{scenario['safe_actions'][0]}，再决定要不要继续对话。")
+    if len(suggestions) < 2:
+        suggestions += [
+            "遇到转账、验证码、屏幕共享，第一步永远是停下来核实。",
+            "核实只走官方渠道：官方 App、官方客服电话、学校或单位公示的联系方式。",
+        ]
+    for index, text in enumerate(suggestions[:2], start=1):
+        st.markdown(f"{index}. {text}")
+
+    st.divider()
+    progress = get_progress(user_id, limit=10)
+    trend = build_trend_chart(progress)
+    pair = get_first_vs_latest(user_id)
+    compare = build_compare_chart(pair["first"], pair["latest"])
+    chart_cols = st.columns([2, 1])
+    with chart_cols[0]:
+        if trend:
+            st.plotly_chart(trend, use_container_width=True)
+        else:
+            st.info("还没有出分的训练，趋势图暂无数据。")
+    with chart_cols[1]:
+        if compare:
+            st.plotly_chart(compare, use_container_width=True)
+        else:
+            st.caption("第一次与最近一次的对比会在你有两局成绩后出现。")
+
+    st.download_button(
+        "导出训练记录 CSV",
+        data=export_sessions_csv(user_id).encode("utf-8-sig"),
+        file_name="anti-fraud-sessions.csv",
+        mime="text/csv",
+    )
+
+
+# ---------------------------------------------------------------- 历史记录
+elif page == "历史记录":
+    st.title("历史记录")
+    user_id = current_user_id()
+    rows = [
+        row for row in list_sessions(user_id)
+        if row.get("ended_at") or row.get("score") is not None
+    ][:5]
+
+    if not rows:
+        st.info("还没有训练记录。完成一局后，这里会显示最近 5 次训练的分数、场景和时间。")
+        st.stop()
+
+    for row in rows:
+        scenario = SCENARIO_BY_ID.get(row["scenario_id"])
+        title = scenario["title"] if scenario else row["scenario_id"]
+        score = row.get("score")
+        with st.container(border=True):
+            info_col, score_col, action_col = st.columns([4, 1, 1])
+            with info_col:
+                st.markdown(f"**{title}** · {difficulty_label(row['difficulty'])}")
+                duration = f"｜用时 {_duration_text(row)}" if row.get("ended_at") else "｜未结束"
+                st.caption(f"{row['started_at']} {duration}")
+            with score_col:
+                st.metric("总分", f"{score:.0f}" if score is not None else "—")
+            with action_col:
+                st.button(
+                    "查看复盘",
+                    key=f"history_report_{row['id']}",
+                    on_click=open_report_for,
+                    args=(row["id"],),
+                )
+
+    st.caption("这里只展示最近 5 次；完整记录可在「成长报告」页导出 CSV。")
+
+
 # ---------------------------------------------------------------- 知识库
 elif page == "知识库":
     st.title("知识库")
-    st.info("知识库正在建设中：将收录 12 张反诈速记卡（由内容同学提供）。")
+    cards = load_knowledge()
+
+    if not cards:
+        st.info("知识库内容正在补齐：计划收录 12 张反诈速记卡（6 类骗局 × 识别信号 / 正确做法）。")
+        st.caption(
+            "页面已经就绪，`data/knowledge.json` 一到位就会自动按类别展示，并支持搜索与标签筛选。"
+        )
+        with st.expander("给内容同学的字段约定"):
+            st.code(
+                json.dumps(
+                    {
+                        "schema_version": 1,
+                        "cards": [
+                            {
+                                "id": "k01",
+                                "category": "冒充客服退款",
+                                "title": "主动退款还要验证码？",
+                                "signals": ["陌生人主动联系退款", "索要验证码"],
+                                "actions": ["挂断，从官方 App 查订单"],
+                                "tags": ["退款", "验证码"],
+                            }
+                        ],
+                    },
+                    ensure_ascii=False,
+                    indent=2,
+                ),
+                language="json",
+            )
+    else:
+        groups = group_by_category(cards)
+        search_col, filter_col = st.columns([2, 1])
+        with search_col:
+            query = st.text_input("搜索（标题 / 信号 / 做法 / 标签）", key="kb_search")
+        with filter_col:
+            category = st.selectbox("类别", ["全部"] + list(groups), key="kb_category")
+        visible = filter_cards(cards, query, None if category == "全部" else category)
+        if not visible:
+            st.warning("没有找到匹配的卡片，换个关键词试试。")
+        else:
+            st.caption(f"共 {len(cards)} 张卡，当前显示 {len(visible)} 张。")
+            card_columns = st.columns(2)
+            for index, card in enumerate(visible):
+                with card_columns[index % 2], st.container(border=True):
+                    st.markdown(f"**{card['title']}**")
+                    st.caption(card["category"])
+                    if card["signals"]:
+                        st.markdown("识别信号：\n" + "\n".join(f"- {item}" for item in card["signals"]))
+                    if card["actions"]:
+                        st.markdown("正确做法：\n" + "\n".join(f"- {item}" for item in card["actions"]))
+                    if card["tags"]:
+                        st.caption("标签：" + "、".join(card["tags"]))
 
 
 # ---------------------------------------------------------------- 排行榜
 elif page == "排行榜":
     st.title("排行榜")
-    st.info("排行榜正在建设中：默认关闭，匿名展示，仅统计本人同意的训练成绩。")
+    st.caption("默认关闭；开启后只展示匿名昵称、最高分与最短用时，不收集真实姓名。")
+    enabled = st.toggle("显示匿名排行榜", value=False, key="leaderboard_enabled")
+
+    if not enabled:
+        st.info("排行榜默认关闭。演示时打开上面的开关即可查看匿名成绩。")
+    else:
+        board = get_leaderboard(10)
+        if board.empty:
+            st.info("还没有出分的训练，完成一局后再来看看。")
+        else:
+            display = board.rename(
+                columns={
+                    "nickname": "昵称",
+                    "best_score": "最高分",
+                    "avg_score": "平均分",
+                    "fastest_sec": "最短用时(秒)",
+                    "session_count": "训练局数",
+                }
+            )
+            display.insert(0, "排名", range(1, len(display) + 1))
+            st.dataframe(display, hide_index=True, use_container_width=True)
+            st.caption("昵称形如「游客-xxxxxx」，由浏览器随机生成，不含任何个人信息。")

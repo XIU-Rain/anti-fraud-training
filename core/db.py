@@ -199,7 +199,7 @@ def end_session(session_id):
 
 
 def ensure_analysis_table():
-    """???????????????????????????"""
+    """建复盘表 session_analyses（幂等，可重复调用）。"""
     conn = get_conn()
     try:
         with conn:
@@ -222,7 +222,7 @@ def ensure_analysis_table():
 
 
 def save_analysis_pending(session_id):
-    """????????? pending????????????"""
+    """把一局标记为 pending，表示复盘正在进行。"""
     conn = get_conn()
     try:
         with conn:
@@ -245,9 +245,9 @@ def save_analysis_pending(session_id):
 
 
 def save_analysis_result(session_id, result):
-    """??????????????? completed?"""
+    """保存复盘结果，状态记为 completed（覆盖旧结果）。"""
     if not isinstance(result, dict):
-        raise TypeError("??????? dict")
+        raise TypeError("result 必须是 dict")
 
     result_json = json.dumps(result, ensure_ascii=False)
 
@@ -273,7 +273,7 @@ def save_analysis_result(session_id, result):
 
 
 def save_analysis_failed(session_id, error_message):
-    """??????????????????????"""
+    """记录复盘失败原因，状态记为 failed。"""
     if not isinstance(error_message, str):
         error_message = str(error_message)
 
@@ -301,7 +301,7 @@ def save_analysis_failed(session_id, error_message):
 
 
 def get_analysis(session_id):
-    """??????????????? None?"""
+    """取某局的复盘记录；没有记录返回 None。"""
     conn = get_conn()
     try:
         row = conn.execute(
@@ -327,3 +327,28 @@ def get_analysis(session_id):
         }
     finally:
         conn.close()
+def save_session_result(session_id, total, risk_level, dangerous_action):
+    """把复盘总分回写到 sessions，历史页/报告/排行榜都读这一份。"""
+    conn = get_conn()
+    with conn:
+        conn.execute(
+            "UPDATE sessions SET score = ?, risk_level = ?, dangerous_action = ? WHERE id = ?",
+            (float(total), risk_level, 1 if dangerous_action else 0, session_id),
+        )
+    conn.close()
+
+
+def list_unscored_analyses():
+    """已完成复盘、但 sessions 还没回写分数的记录（用于历史数据补齐）。"""
+    conn = get_conn()
+    rows = conn.execute(
+        """
+        SELECT s.id AS session_id, sa.result_json AS result_json
+        FROM sessions s
+        JOIN session_analyses sa ON sa.session_id = s.id
+        WHERE sa.status = 'completed' AND s.score IS NULL AND sa.result_json IS NOT NULL
+        ORDER BY s.id
+        """
+    ).fetchall()
+    conn.close()
+    return [dict(row) for row in rows]
