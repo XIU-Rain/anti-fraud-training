@@ -74,7 +74,18 @@ def init_db(rebuild=True):
                 latency_ms  INTEGER,
                 risk_labels TEXT
             );
+            CREATE TABLE IF NOT EXISTS analyses (
+                id                INTEGER PRIMARY KEY AUTOINCREMENT,
+                ssession_id        INTEGER NOT NULL REFERENCES sessions(id),
+                risk_score        REAL,
+                afety_score      REAL,
+                verify_score      REAL,
+                efficiency_score  REAL,
+                total_score       REAL,
+                created_at        TEXT NOT NULL
+            );
 
+            CREATE INDEX IF NOT EXISTS idx_analyses_session ON analyses(session_id);
             CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id);
             CREATE INDEX IF NOT EXISTS idx_messages_session ON messages(session_id);
             """
@@ -191,3 +202,80 @@ def count_sessions_by_scenario():
     conn.close()
     return [dict(r) for r in rows]
 
+# ===================== analyses =====================
+
+def save_analysis(
+    session_id,
+    risk_score,
+    safety_score,
+    verify_score,
+    efficiency_score,
+    total_score,
+):
+    """写入一条分析结果。"""
+    conn = get_conn()
+    try:
+        cur = conn.execute(
+            """
+            INSERT INTO analyses (
+                session_id,
+                risk_score,
+                safety_score,
+                verify_score,
+                efficiency_score,
+                total_score,
+                created_at
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                session_id,
+                risk_score,
+                safety_score,
+                verify_score,
+                efficiency_score,
+                total_score,
+                _now(),
+            ),
+        )
+        conn.commit()
+        return cur.lastrowid
+    finally:
+        conn.close()
+
+
+def get_analysis_by_session(session_id):
+    """查询某个会话最新一条分析记录。"""
+    conn = get_conn()
+    try:
+        row = conn.execute(
+            """
+            SELECT *
+            FROM analyses
+            WHERE session_id = ?
+            ORDER BY id DESC
+            LIMIT 1
+            """,
+            (session_id,),
+        ).fetchone()
+        return dict(row) if row else None
+    finally:
+        conn.close()
+
+
+def list_analyses(limit=20):
+    """查询最近若干条分析记录。"""
+    conn = get_conn()
+    try:
+        rows = conn.execute(
+            """
+            SELECT *
+            FROM analyses
+            ORDER BY id DESC
+            LIMIT ?
+            """,
+            (limit,),
+        ).fetchall()
+        return [dict(r) for r in rows]
+    finally:
+        conn.close()
