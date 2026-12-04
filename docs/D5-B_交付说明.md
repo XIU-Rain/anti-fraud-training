@@ -1,6 +1,6 @@
 # D5-B 交付说明
 
-状态：2026-12-04 检查、整理与第二轮缺口补齐完成，**已上传 feat/b-knowledge 并回读核验**（9 文件远端 blob SHA 与本地逐字节一致）；develop/main 未动，合入由 A 执行。
+状态：2026-12-04 检查、整理与第二轮缺口补齐完成，**已上传 feat/b-knowledge 并回读核验**（9 文件远端 blob SHA 与本地逐字节一致）；同日完成旧分支 feat/b-content 独有资产并入（见第十节），信息流样本恢复 D2 原文；develop/main 未动，合入由 A 执行。
 基线（实时核验）：develop=`860ace46350998ed20eae381fdfb7f53577b12e0`，main=`94cd34c02bacff1cf9aac61f24254877995e79c7`，feat/b-knowledge=`a108ff35c769c27abf2d61a80cb38d9b13eb51fc`（D4 知识卡草稿提交，尚未被 A 合入）。检查期间 develop/main 未变。
 
 ## 一、附件验明与采纳映射
@@ -89,7 +89,7 @@
 4. **R2 建议稿**：阶段轮数上限待有 Key 重跑验证后由 A 合并。
 5. ~~回归样本映射~~ 已完成：regression.md 第七节给出按现行 gold 逐条重核的映射校正观察表（原稿与附注保留）。
 6. **supplement 证据落点**（D4 遗留）：34 条草案证据与现行 31 条的统一仍待三方确认。
-7. **信息流样本草稿**：data/feed_samples_d5_draft.json 为按抽查特征重建的补写草稿（非历史原件），入库为正式数据或接入信息流功能前需三方确认。
+7. **信息流样本**：data/feed_samples_d5_draft.json 已恢复为 D2 逐字原文（docs/D2-B_内容交付.md 表1/表2，2026-12-04 旧分支并入时找到），不再是重建稿；正式并入 gold 或接入信息流功能前仍需三方确认。
 
 ## 七、上传记录（2026-12-04 已执行）
 
@@ -126,3 +126,27 @@
 | R2 仅一句话描述 | 落成可评审建议稿：基线节逐字引用＋建议增补条款＋与现行条款关系＋影响样本＋验证与回滚步骤 | docs/D5-B_prompt_R2_建议稿.md |
 
 第二轮验证：validate_knowledge_d5 OK、validate_feed_d5_draft OK（10 条 3/1/4/2）、develop 版 test_knowledge 6 passed、compileall OK。真实模型重跑仍未执行（无 Key），不写成已通过。
+
+## 十、旧分支并入记录（2026-12-04 第三轮，B 线执行）
+
+背景：A 通知以 develop 为准、B 线只用 feat/b-knowledge；旧分支 feat/b-content 基于旧 main、不含 develop 860ace4，不能直接合入。经用户确认，把旧分支独有且与 develop 兼容的资产并入 feat/b-knowledge，旧分支随后完全冗余（删除仍需 A 点头，本轮未删）。
+
+**并入 7 件（与旧分支远端 blob 逐字节一致，本地 git hash-object 核对 MATCH）**：
+
+| 文件 | 性质 |
+|---|---|
+| docs/D2-B_内容交付.md | D2 文案档案（含 m01–m10 信息流原文表1/表2、六对话线、六场景草稿、骗子 Prompt v1） |
+| docs/D3-B_交付说明.md | D3 修复与验证记录 |
+| docs/D4-B_交付说明.md | D4 修复与上传记录 |
+| docs/D4-B_内容交付.md | D4 内容交付（字段提案、结构化证据、Judge 规则、复盘模板） |
+| tests/validate_scenarios.py | 场景数据校验（纯数据，沙箱实测 OK 6 场景 31 证据） |
+| tests/validate_d4_supplement.py | 补充草案校验（只从 develop judge 导入常量，沙箱实测 OK 34 条） |
+| scripts/test_judge_real.py | 真实模型测试脚本（develop judge 注释明写供其使用；沙箱 --dry-run OK gold=20 api_calls=0） |
+
+**排除 3 件（与 develop 不兼容，搬过去会让 pytest 变红）**：tests/test_analyze_unit.py、scripts/test_judge_mock.py（导入 core.analyze，develop 已改名 analysis.py 且评分口径已改；develop 已有对应新版测试）；tests/test_llm_contract.py（依赖 develop 版 test_llm.py 已不存在的符号）。其余旧版公共文件一律以 develop 为准，不搬。
+
+**验证方式**：本地沙箱放入 develop 原版 core/judge.py、tests/validate_gold.py、prompts/judge_v1.md（blob SHA 与 develop 逐一 MATCH）后实测三个候选脚本，全部通过；compileall OK。未跑真实模型（无 Key）。
+
+**连带更正**：并入 D2 文档时发现 D5 抽查的 m01–m10 原文就在其中（表1/表2）。feed_samples_d5_draft.json 的 text 与 risk_signals 已替换为 D2 逐字原文与表2信号标注（第九节的重建稿废弃），basis 保留抽查依据；regression.md 附注第 5 条、内容交付第七节同步更正。validate_feed_d5_draft 重跑 OK（10 条 3/1/4/2）。
+
+并入后 feat/b-knowledge 含 develop 全部提交 + D4 知识卡 + D5 九文件 + 本轮 7 件，B 线资产单分支收口；旧分支 feat/b-content 无剩余独有价值，可提请 A 删除。
