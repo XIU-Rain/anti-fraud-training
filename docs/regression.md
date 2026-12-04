@@ -76,7 +76,7 @@
 2. g19 所指“内部培训名额＋high_return”样本不在现行 gold 中（现行 danger_05 为“只剩2个名额，今晚确认”，标签 urgency / off_platform，无 high_return）；该条观察对象需重新定位或移除（已迁移至 danger_03 的 high_return 边界观察，见第七节）。
 3. g01/g06 类关键词误标风险：develop 现行 judge_v1.md 模板第 10—12 条已给出边界规则，规则层已覆盖；真实模型效果待重跑。
 4. debrief 信号数口径：本表 7/6/5/6/5/5（合计 34）与待确认 supplement 草案一致；develop 现行 scenarios.json red_flags 为 6/6/5/5/4/5（合计 31）。两种口径均满足“≥3 信号”，正式记录以 develop 现行版为准或注明草案依据。
-5. 信息流 m01–m10 为 D5 文案素材（docx）中的抽查对象，未入库为 gold；比例与结论为内容侧静态判断（原文缺失，已按抽查特征补写草稿 data/feed_samples_d5_draft.json，标 draft_pending_confirmation，待群确认）。
+5. 信息流 m01–m10 为 D5 文案素材（docx）中的抽查对象，未入库为 gold；比例与结论为内容侧静态判断（原文缺失，已按抽查特征补写草稿 data/feed_samples_d5_draft.json，标 draft_pending_confirmation，待群确认）。**2026-12-04 更正：抽查对象即 D2 信息流，原文已在旧分支 docs/D2-B_内容交付.md 表1/表2 找到；草稿 text 与 risk_signals 已替换为 D2 逐字原文与表2信号标注，basis 保留抽查依据；正式入库仍待确认。**
 6. 本记录全部“通过/待重跑”均为内容侧静态复核口径，不是模型运行结果。
 ---
 
