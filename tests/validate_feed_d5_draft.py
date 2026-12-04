@@ -1,8 +1,10 @@
 # -*- coding: utf-8 -*-
-"""B 线 D5 信息流补写草稿自查（只读校验）。
+"""B 线 D5 信息流样本自查（只读校验，D2 原文恢复版）。
 
 运行：python tests/validate_feed_d5_draft.py
 口径：regression.md 第四节抽查记录（安全4/诈骗4/边界2，真假1:1边界缓冲）。
+text 与 risk_signals 逐字来自 docs/D2-B_内容交付.md 表1/表2（2026-12-04 恢复）；
+本脚本只证明结构与计数正确，不证明内容正确；正式入库仍待三方确认。
 """
 import json
 import re
