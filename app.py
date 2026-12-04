@@ -48,7 +48,13 @@ from core.db import (
 from core.formatting import escape_html, highlight_evidence
 from core.knowledge import filter_cards, group_by_category, load_knowledge
 from core.llm import chat
-from core.report import build_judge_index, classify_risk_level, collect_suggestions, label_names
+from core.report import (
+    LABEL_NAMES,
+    build_judge_index,
+    classify_risk_level,
+    collect_suggestions,
+    label_names,
+)
 from core.scenarios import (
     build_system_prompt,
     difficulty_label,
@@ -927,7 +933,8 @@ elif page == "知识库":
                     st.markdown(f"**{card['title']}**")
                     st.caption(card["category"])
                     if card["signals"]:
-                        st.markdown("识别信号：\n" + "\n".join(f"- {item}" for item in card["signals"]))
+                        signal_text = "、".join(LABEL_NAMES.get(item, item) for item in card["signals"])
+                        st.markdown(f"识别信号：{signal_text}")
                     if card["actions"]:
                         st.markdown("正确做法：\n" + "\n".join(f"- {item}" for item in card["actions"]))
                     if card["tags"]:
