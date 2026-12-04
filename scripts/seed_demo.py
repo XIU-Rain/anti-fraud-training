@@ -22,8 +22,12 @@ from core.db import (
     add_user,
     create_session,
     add_message,
+    get_conn,
+    end_session,
+    save_session_result,
     save_analysis,
 )
+from core.report import classify_risk_level
 
 
 random.seed(20261203)
@@ -122,10 +126,29 @@ def seed():
             total_score=scores["total_score"],
         )
 
+        total = scores["total_score"]
+        end_session(session_id)
+        save_session_result(
+            session_id,
+            int(round(total)),
+            classify_risk_level(total),
+            False,
+        )
+
+        # 补一个 4—12 分钟的用时，让「平均用时」指标有数据（create_session 默认 started_at=now）
+        minutes = random.uniform(4, 12)
+        conn = get_conn()
+        with conn:
+            conn.execute(
+                "UPDATE sessions SET started_at = datetime(started_at, ?) WHERE id = ?",
+                (f"-{minutes / 1440:.6f} days", session_id),
+            )
+        conn.close()
+
         print(
             f"[{i + 1:02d}/{TARGET_RECORDS}] "
             f"session={session_id} | {scenario_id} | "
-            f"total={scores['total_score']}"
+            f"total={total}"
         )
 
     print(f"完成！写入 {TARGET_RECORDS} 条演示记录。")

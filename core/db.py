@@ -75,18 +75,8 @@ def init_db(rebuild=True):
                 latency_ms  INTEGER,
                 risk_labels TEXT
             );
-            CREATE TABLE IF NOT EXISTS analyses (
-                id                INTEGER PRIMARY KEY AUTOINCREMENT,
-                ssession_id        INTEGER NOT NULL REFERENCES sessions(id),
-                risk_score        REAL,
-                afety_score      REAL,
-                verify_score      REAL,
-                efficiency_score  REAL,
-                total_score       REAL,
-                created_at        TEXT NOT NULL
-            );
-
-            CREATE INDEX IF NOT EXISTS idx_analyses_session ON analyses(session_id);
+            -- analyses 表由 ensure_analysis_table() 统一建（见下方），
+            -- 这里不要再写一份，否则列名漂移会让 executescript 整体失败。
             CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id);
             CREATE INDEX IF NOT EXISTS idx_messages_session ON messages(session_id);
             """
