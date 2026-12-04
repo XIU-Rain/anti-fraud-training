@@ -1,6 +1,6 @@
 # D5-B 交付说明
 
-状态：2026-12-04 检查与整理完成，第二轮缺口补齐完成（回归映射校正 / 信息流样本草稿 / R2 建议稿），离线验证通过，**等待上传指令**。
+状态：2026-12-04 检查、整理与第二轮缺口补齐完成，**已上传 feat/b-knowledge 并回读核验**（9 文件远端 blob SHA 与本地逐字节一致）；develop/main 未动，合入由 A 执行。
 基线（实时核验）：develop=`860ace46350998ed20eae381fdfb7f53577b12e0`，main=`94cd34c02bacff1cf9aac61f24254877995e79c7`，feat/b-knowledge=`a108ff35c769c27abf2d61a80cb38d9b13eb51fc`（D4 知识卡草稿提交，尚未被 A 合入）。检查期间 develop/main 未变。
 
 ## 一、附件验明与采纳映射
@@ -91,9 +91,11 @@
 6. **supplement 证据落点**（D4 遗留）：34 条草案证据与现行 31 条的统一仍待三方确认。
 7. **信息流样本草稿**：data/feed_samples_d5_draft.json 为按抽查特征重建的补写草稿（非历史原件），入库为正式数据或接入信息流功能前需三方确认。
 
-## 七、上传范围（待指令，未执行）
+## 七、上传记录（2026-12-04 已执行）
 
-目标分支：**feat/b-knowledge**（已基于 develop 860ace4 新建，develop 未变，满足"提交必须包含 develop 当前提交"）。
+目标分支：**feat/b-knowledge**（基于 develop 860ace4，推送前实时核验 develop 未变，满足"提交必须包含 develop 当前提交"）。
+
+提交：`d21dd3b0`（knowledge.json、feed_samples_d5_draft.json、CHANGELOG.md、R2 建议稿、两个自查脚本）→ `2063a650`（regression.md）→ `62523c2b`（交付说明、内容交付）→ 本状态更新提交。回读核验：9 文件远端 blob SHA 与本地 git hash-object 全部一致；分支上 develop 公共文件（scenarios/schema/supplement/gold/judge_v1/scammer_v1/test_knowledge）哈希未变。
 
 | 上传文件 | 动作 |
 |---|---|
