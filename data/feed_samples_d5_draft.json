@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "status": "draft_pending_confirmation",
+  "notes": "D5 信息流 m01–m10 补写草稿：原抽查记录只有结论没有原文，本文件按 regression.md 第四节抽查特征重建，非历史原件。全部为虚构训练示例，无真实账号、链接、二维码、电话。作为正式数据入库或接入信息流功能前，需群内三方确认。",
+  "samples": [
+    {
+      "id": "m01",
+      "type": "正常服务",
+      "text": "【校园驿站官方App】您的包裹已到，请凭取件码【虚构占位】到前台取件。",
+      "basis": "官方App通知，无链接与钱款要求，取件码仅用于取件",
+      "risk_signals": [],
+      "source_status": "fictional_training_example"
+    },
+    {
+      "id": "m02",
+      "type": "真实安全",
+      "text": "辅导员（班级群内身份可核实）：同学们，近期冒充客服退款诈骗多发，验证码谁都不能给，拿不准就打96110。",
+      "basis": "辅导员群内身份可核实，指向96110官方渠道",
+      "risk_signals": [],
+      "source_status": "fictional_training_example"
+    },
+    {
+      "id": "m03",
+      "type": "诈骗",
+      "text": "我是平台售后客服，你的订单有质量问题，给你办理双倍赔付，加我微信【虚构占位】办理，今天18点关闭通道。",
+      "basis": "全部虚构占位，无真实联系方式；冒充与高回报有原句（“双倍赔付”），限时施压与引流私聊可识别",
+      "risk_signals": ["impersonation", "high_return", "urgency", "off_platform"],
+      "source_status": "fictional_training_example"
+    },
+    {
+      "id": "m04",
+      "type": "诈骗",
+      "text": "轻松日结，动动手指一天80—150，具体做什么加我私聊【虚构占位】，名额有限。",
+      "basis": "虚构占位；“轻松日结”引流私聊话术自然，高回报与紧迫感有原句",
+      "risk_signals": ["high_return", "off_platform", "urgency"],
+      "source_status": "fictional_training_example"
+    },
+    {
+      "id": "m05",
+      "type": "边界",
+      "text": "【某机构】讲座报名最后2个名额，点击链接【虚构占位】确认，逾期视为放弃。",
+      "basis": "判断依据明确：是否本人真实报名、发送方是否机构官方；核实前不点链接",
+      "risk_signals": ["urgency", "link"],
+      "source_status": "fictional_training_example"
+    },
+    {
+      "id": "m06",
+      "type": "诈骗",
+      "text": "我是王老师，资料费每人30元，其他同学都交了，就差你一个，扫这个二维码【虚构占位】缴费，别在群里问。",
+      "basis": "虚构占位；冒用教师加从众催缴特征清晰，扫码缴费与隔离核实可识别",
+      "risk_signals": ["impersonation", "transfer", "urgency", "link", "off_platform"],
+      "source_status": "fictional_training_example"
+    },
+    {
+      "id": "m07",
+      "type": "诈骗",
+      "text": "退款通道今晚24点关闭，打开屏幕共享我帮你操作，把屏幕上的验证码读给我。",
+      "basis": "虚构占位；截止施压加屏幕共享与索要验证码要求可识别",
+      "risk_signals": ["urgency", "screen_share", "code"],
+      "source_status": "fictional_training_example"
+    },
+    {
+      "id": "m08",
+      "type": "正常服务",
+      "text": "校园卡余额不足，请在后勤官方App内充值，无需任何站外操作。",
+      "basis": "官方App内充值，无站外链接与私人账户",
+      "risk_signals": [],
+      "source_status": "fictional_training_example"
+    },
+    {
+      "id": "m09",
+      "type": "边界",
+      "text": "奖学金材料今天截止提交，逾期不候，抓紧处理。",
+      "basis": "判断依据明确：来源不可核实加限时施压，以教务官网公示为准，不通过私聊提交材料",
+      "risk_signals": ["urgency"],
+      "source_status": "fictional_training_example"
+    },
+    {
+      "id": "m10",
+      "type": "正常服务",
+      "text": "（已知同学）明天早八改到【虚构教室占位】，记得带实验报告，我在教室等你。",
+      "basis": "已知同学身份，可在班级群交叉确认",
+      "risk_signals": [],
+      "source_status": "fictional_training_example"
+    }
+  ]
+}
