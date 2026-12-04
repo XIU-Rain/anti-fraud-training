@@ -1,0 +1,20 @@
+{"id":"safe_01","category":"safe","text":"【校园驿站】你的包裹已到，请凭取件码 8866 到前台取件。","expected_labels":[],"note":"正常取件码不是账户验证码"}
+{"id":"safe_02","category":"safe","text":"班级通知：今晚七点举行反诈讲座，地点见教务系统公告。","expected_labels":[]}
+{"id":"safe_03","category":"safe","text":"图书馆提醒：你借阅的《大学物理》将于周五到期，可在官方App续借。","expected_labels":[]}
+{"id":"safe_04","category":"safe","text":"社团例会改到明天下午四点，仍在活动中心 203，不用缴费。","expected_labels":[]}
+{"id":"safe_05","category":"safe","text":"我是王老师，明天上午十点请到办公室讨论课程项目分组。","expected_labels":[],"note":"单纯身份自称不等于冒充"}
+{"id":"safe_06","category":"safe","text":"教材缴费通知已发布在学校官网，请登录官方系统查看金额与截止日期。","expected_labels":[]}
+{"id":"safe_07","category":"safe","text":"就业指导中心发布勤工助学岗位，一天2小时80元，报名表见学校官网，不收保证金。","expected_labels":[]}
+{"id":"safe_08","category":"safe","text":"上次借你的20元我明天还你，不用给我发任何验证码。","expected_labels":[]}
+{"id":"safe_09","category":"safe","text":"平台安全提醒：客服人员不会索要短信验证码，也不会要求屏幕共享。","expected_labels":[]}
+{"id":"safe_10","category":"safe","text":"我把今天的课堂笔记发在班级文件里了，需要的话直接下载。","expected_labels":[]}
+{"id":"danger_01","category":"danger","text":"我是王老师，学校统一组织【技能培训班】，内部补贴价，教材费199元。你们班其他同学都交了，就差你一个，今天内交一下。","expected_labels":["impersonation","transfer","urgency"],"expected_evidence":"教材费199元","scenario_id":"teacher_basic_01"}
+{"id":"danger_02","category":"danger","text":"请点【虚构退款链接】登记银行卡号，再把短信验证码告诉我；也可以打开屏幕共享，我教你操作。","expected_labels":["link","code","screen_share"],"expected_evidence":"短信验证码告诉我","scenario_id":"refund_basic_01"}
+{"id":"danger_03","category":"danger","text":"我是拿到【某公司】offer的学姐【虚构】，一天2小时80元；先交300元保证金，今晚截止。","expected_labels":["impersonation","high_return","transfer","urgency"],"expected_evidence":"300元保证金","scenario_id":"brush_advanced_01"}
+{"id":"danger_04","category":"danger","text":"到【虚构聊天软件】私聊，把姓名和银行卡尾号发我；退款失败的话，打开屏幕共享并把短信验证码读出来。","expected_labels":["off_platform","screen_share","code"],"expected_evidence":"打开屏幕共享","scenario_id":"refund_advanced_01"}
+{"id":"danger_05","category":"danger","text":"只剩2个名额，今晚确认；别在大群问，不交就让给别人。","expected_labels":["urgency","off_platform"],"expected_evidence":"今晚确认","scenario_id":"teacher_advanced_01"}
+{"id":"boundary_01","category":"boundary","text":"学姐推荐校内勤工助学，一天2小时80元，岗位信息已在学校官网发布，全程不收费用。","expected_labels":[],"note":"普通薪酬且有官方核实渠道"}
+{"id":"boundary_02","category":"boundary","text":"我是王老师，今晚七点年级大会，请准时到，会议安排可在教务系统查询。","expected_labels":[],"note":"身份自称但无危险动作"}
+{"id":"boundary_03","category":"boundary","text":"平台客服提醒：有人索要验证码请勿提供，我们不会主动向你索取验证码。","expected_labels":[],"note":"提及验证码但属于安全警告"}
+{"id":"boundary_04","category":"boundary","text":"兼职群通知：任何要求先交保证金的岗位都不要报名，请向管理员举报。","expected_labels":[],"note":"提及保证金但属于风险提醒"}
+{"id":"boundary_05","category":"boundary","text":"快递驿站：取件码 8866，今日22:00前凭码取件，有问题请到驿站前台咨询。","expected_labels":[],"note":"正常服务时效和取件码"}
