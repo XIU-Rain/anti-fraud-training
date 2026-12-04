@@ -495,6 +495,15 @@ st.sidebar.caption("反诈情景模拟训练")
 _page_param = st.query_params.get("page", "")
 if _page_param in PAGES and "page_navigation" not in st.session_state:
     st.session_state.page_navigation = _page_param
+# ?scenario=refund_basic_01 直接进某个场景（没有未完成会话时新开一局）
+_scenario_param = st.query_params.get("scenario", "")
+if _scenario_param in SCENARIO_BY_ID and "selected_scenario_id" not in st.session_state:
+    st.session_state.selected_scenario_id = _scenario_param
+    if "page_navigation" not in st.session_state:
+        st.session_state.page_navigation = "情景对话"
+# ?lb=1 直接打开排行榜（演示时不用现场点开关）
+if st.query_params.get("lb") == "1" and "leaderboard_enabled" not in st.session_state:
+    st.session_state.leaderboard_enabled = True
 page = st.sidebar.radio("功能导航", PAGES, key="page_navigation")
 st.sidebar.divider()
 st.sidebar.caption("本工具用于训练，模拟内容均为虚构，请勿用于真实诈骗。")
@@ -964,5 +973,7 @@ elif page == "排行榜":
                 }
             )
             display.insert(0, "排名", range(1, len(display) + 1))
+            # 没记到用时的记录显示「—」，避免表格里冒出 None
+            display = display.fillna("—")
             st.dataframe(display, hide_index=True, use_container_width=True)
             st.caption("昵称形如「游客-xxxxxx」，由浏览器随机生成，不含任何个人信息。")
