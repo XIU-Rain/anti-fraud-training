@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+
 """分析层：个人报告、历史、排行榜与图表。
 
 对外 API 与 C 线（feat/c-data 的 core/analytics.py）保持一致：
@@ -9,6 +10,7 @@ build_trend_chart / build_scenario_bar。在此基础上增加了个人的
 数据只读 sessions / analyses 两张表：分数在复盘完成时由
 db.save_session_result 回写到 sessions，四维分项来自
 analyses.result_json（30/40/20/10 口径）。
+
 """
 
 from __future__ import annotations
@@ -21,7 +23,9 @@ import plotly.express as px
 
 from core.db import get_conn
 
+
 # 统一配色（控制在 3 色，和页面主色一致）
+
 COLORS = {
     "primary": "#2E8B8B",
     "secondary": "#F2A65A",
@@ -29,6 +33,7 @@ COLORS = {
 }
 
 CHART_FONT = dict(size=14)
+
 
 DIMENSIONS = (
     ("risk_recognition", "风险识别", 30),
@@ -232,14 +237,17 @@ def export_sessions_csv(user_id: Optional[int] = None) -> str:
 
 
 # ---------------------------------------------------------------- 图表
+
 def build_trend_chart(progress: pd.DataFrame) -> Optional[go.Figure]:
     """最近训练总分趋势。"""
     if progress is None or progress.empty:
         return None
+
     fig = px.line(
         progress,
         x="started_at",
         y="score",
+
         markers=True,
         title="最近训练总分",
         color_discrete_sequence=[COLORS["primary"]],
@@ -267,10 +275,12 @@ def build_scenario_bar(breakdown: pd.DataFrame, titles: Optional[Dict[str, str]]
         text="avg_score",
     )
     fig.update_traces(textposition="outside")
+
     fig.update_layout(
         showlegend=False,
         font=CHART_FONT,
         margin=dict(l=30, r=30, t=50, b=30),
+
         yaxis_range=[0, 100],
     )
     return fig
@@ -323,4 +333,5 @@ def build_compare_chart(first: Optional[float], latest: Optional[float]) -> Opti
         yaxis_range=[0, 100],
         showlegend=False,
     )
+
     return fig
