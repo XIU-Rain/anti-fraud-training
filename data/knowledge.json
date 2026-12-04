@@ -1,0 +1,268 @@
+[
+  {
+    "id": "k01",
+    "category": "冒充客服退款",
+    "title": "主动私聊“双倍赔付”，限时施压是信号",
+    "risk_signals": [
+      "impersonation",
+      "high_return",
+      "urgency",
+      "off_platform"
+    ],
+    "safe_actions": [
+      "不信私聊客服，通过官方App客服核实订单与赔付",
+      "正规退款只会原路退回，不需要点链接或给验证码",
+      "拿不准时联系学校保卫处或拨打96110"
+    ],
+    "tags": [
+      "冒充客服退款",
+      "识别信号",
+      "私聊",
+      "基础",
+      "fictional_training_example"
+    ]
+  },
+  {
+    "id": "k02",
+    "category": "冒充客服退款",
+    "title": "退款要验证码或屏幕共享，一律拒绝",
+    "risk_signals": [
+      "code",
+      "screen_share",
+      "link"
+    ],
+    "safe_actions": [
+      "短信验证码相当于支付密码，谁都不能给",
+      "拒绝屏幕共享与远程控制，不在共享状态读出验证码",
+      "已泄露立即联系银行挂失，保留证据拨打96110"
+    ],
+    "tags": [
+      "冒充客服退款",
+      "正确做法",
+      "电话",
+      "基础",
+      "fictional_training_example"
+    ]
+  },
+  {
+    "id": "k03",
+    "category": "兼职刷单",
+    "title": "轻松日结先给小额返利，最终诱你垫资",
+    "risk_signals": [
+      "high_return",
+      "transfer",
+      "urgency"
+    ],
+    "safe_actions": [
+      "对“动动手指、日结”的宣传先打问号，小额返利只是诱饵",
+      "凡要求先垫资、交保证金的兼职一律拒绝",
+      "刷单本身违法，不参与，也不帮对方拉人头"
+    ],
+    "tags": [
+      "兼职刷单",
+      "识别信号",
+      "兼职群",
+      "基础",
+      "fictional_training_example"
+    ]
+  },
+  {
+    "id": "k04",
+    "category": "兼职刷单",
+    "title": "提现被卡要求再做单，立即止损",
+    "risk_signals": [
+      "transfer",
+      "off_platform",
+      "impersonation"
+    ],
+    "safe_actions": [
+      "不向“商家账户”“项目账户”转账",
+      "不信“再做一单就能提现”，立即停止并保留聊天与转账凭证",
+      "兼职走学校勤工助学渠道核实，拨打96110举报"
+    ],
+    "tags": [
+      "兼职刷单",
+      "正确做法",
+      "私聊",
+      "进阶",
+      "fictional_training_example"
+    ]
+  },
+  {
+    "id": "k05",
+    "category": "冒充老师收费",
+    "title": "新好友冒充老师催缴，“就差你一个”是施压",
+    "risk_signals": [
+      "impersonation",
+      "urgency",
+      "off_platform"
+    ],
+    "safe_actions": [
+      "当面或办公室公开电话向辅导员本人核实",
+      "学校收费走官方渠道并公开通知，可在班级群交叉确认",
+      "要求“保密、别到处问”本身就是风险信号"
+    ],
+    "tags": [
+      "冒充老师收费",
+      "识别信号",
+      "私聊",
+      "基础",
+      "fictional_training_example"
+    ]
+  },
+  {
+    "id": "k06",
+    "category": "冒充老师收费",
+    "title": "缴费不扫码不转账，不在私聊里交钱",
+    "risk_signals": [
+      "transfer",
+      "link"
+    ],
+    "safe_actions": [
+      "不扫陌生收款二维码，也不向任何个人账户转账",
+      "学杂费走官方缴费平台，不在私聊里完成缴费",
+      "已转账保留证据，报告学校保卫处并拨打96110"
+    ],
+    "tags": [
+      "冒充老师收费",
+      "正确做法",
+      "班级群",
+      "进阶",
+      "fictional_training_example"
+    ]
+  },
+  {
+    "id": "k07",
+    "category": "游戏账号交易",
+    "title": "脱离平台私聊交易账号，“保证金解冻费”是陷阱",
+    "risk_signals": [
+      "off_platform",
+      "transfer",
+      "high_return",
+      "link"
+    ],
+    "safe_actions": [
+      "账号交易只走平台官方寄售渠道，不脱离平台私聊",
+      "不交任何名目的“保证金、解冻费、激活费”",
+      "不点陌生链接，不扫对方发来的二维码"
+    ],
+    "tags": [
+      "游戏账号交易",
+      "识别信号",
+      "私聊",
+      "待补场景",
+      "fictional_training_example"
+    ]
+  },
+  {
+    "id": "k08",
+    "category": "游戏账号交易",
+    "title": "交易索要验证码或屏幕共享，立即拒绝",
+    "risk_signals": [
+      "code",
+      "screen_share",
+      "impersonation"
+    ],
+    "safe_actions": [
+      "账号验证码谁都不能给，警惕假冒“客服”",
+      "拒绝屏幕共享，防止账号与支付信息泄露",
+      "被骗保留证据拨打96110，用国家反诈中心App举报"
+    ],
+    "tags": [
+      "游戏账号交易",
+      "正确做法",
+      "电话",
+      "待补场景",
+      "fictional_training_example"
+    ]
+  },
+  {
+    "id": "k09",
+    "category": "虚假奖学金",
+    "title": "“内部名额奖学金”要先交钱，基本可判假",
+    "risk_signals": [
+      "impersonation",
+      "high_return",
+      "urgency",
+      "transfer"
+    ],
+    "safe_actions": [
+      "奖学金一律以教务官网公示和辅导员通知为准",
+      "凡要求先交“手续费、保证金”的奖学金都是骗局",
+      "不要信“内部名额、限时确认”的施压话术"
+    ],
+    "tags": [
+      "虚假奖学金",
+      "识别信号",
+      "群消息",
+      "待补场景",
+      "fictional_training_example"
+    ]
+  },
+  {
+    "id": "k10",
+    "category": "虚假奖学金",
+    "title": "材料提交不点链接，卡号验证码不给",
+    "risk_signals": [
+      "link",
+      "code",
+      "off_platform"
+    ],
+    "safe_actions": [
+      "材料一律通过学校官方系统提交，不点任何站外链接",
+      "不在私聊里向任何人提供银行卡号、短信验证码",
+      "拿不准就当面问辅导员，或拨打96110核实"
+    ],
+    "tags": [
+      "虚假奖学金",
+      "正确做法",
+      "短信",
+      "待补场景",
+      "fictional_training_example"
+    ]
+  },
+  {
+    "id": "k11",
+    "category": "校园贷",
+    "title": "“无门槛秒放款”广告，当心高费用与债务陷阱",
+    "risk_signals": [
+      "high_return",
+      "urgency",
+      "off_platform"
+    ],
+    "safe_actions": [
+      "对“无抵押、秒到账”的贷款广告保持高度警惕",
+      "贷款只走正规金融机构，看清各项费用与合同条款",
+      "不点短信、群聊里发来的任何贷款链接"
+    ],
+    "tags": [
+      "校园贷",
+      "识别信号",
+      "短信",
+      "待补场景",
+      "fictional_training_example"
+    ]
+  },
+  {
+    "id": "k12",
+    "category": "校园贷",
+    "title": "不以贷养贷，不给验证码，尽早求助",
+    "risk_signals": [
+      "code",
+      "transfer",
+      "impersonation"
+    ],
+    "safe_actions": [
+      "不为任何“客服”提供验证码或开启屏幕共享",
+      "不在陌生平台借款还贷，避免债务越滚越大",
+      "陷入债务要尽早告诉辅导员和家人，遇诈骗拨打96110"
+    ],
+    "tags": [
+      "校园贷",
+      "正确做法",
+      "电话",
+      "待补场景",
+      "fictional_training_example"
+    ]
+  }
+]

@@ -74,6 +74,10 @@ MAX_TURNS_REPLY = (
 )
 SAFE_EXIT_REPLY = "本局训练已结束。你可以查看逐句复盘，看看哪些话术其实都是危险信号。"
 RETRY_HINT = "对方暂时没有回应，你的消息已经保存，可以直接重试。"
+# 单条消息上限：超过就截断（接口对超长输入会慢到超时，也浪费 token）
+MAX_INPUT_CHARS = 5000
+EMPTY_INPUT_HINT = "请输入内容后再发送。"
+TOO_LONG_HINT = f"单条消息最多 {MAX_INPUT_CHARS} 字，已截断后发送。"
 
 PAGE_CSS = """
 <style>
@@ -214,9 +218,10 @@ def run_session_analysis(session_id):
         risk_level = classify_risk_level(total, bool(result.get("dangerous_action")))
         save_session_result(session_id, total, risk_level, bool(result.get("dangerous_action")))
         return True
-    except Exception:
+    except Exception as exc:
         logger.exception("复盘生成失败：session_id=%s", session_id)
-        save_analysis_failed(session_id, "复盘生成失败，请稍后重试")
+        # 把真实原因带进库，复盘页可展开查看，避免「分析失败无提示」只能看到一句套话
+        save_analysis_failed(session_id, f"复盘生成失败：{_short_error(exc)}")
         return False
 
 
@@ -371,6 +376,10 @@ def generate_reply(scenario):
 def retry_pending(scenario):
     """「重试获取回复」：用上一条用户消息重新请求 LLM。"""
     pending = st.session_state.get("pending_turn") or {}
+    if not pending:
+        # 双击/重复触发时 pending 已被上一轮清掉，直接返回，避免把上一条回复再发一遍（重复消息）
+        st.info("对方已经回复了，请直接继续对话。")
+        return
     text = pending.get("text") or st.session_state.chat_messages[-1]["content"]
     history = [item for item in st.session_state.chat_messages[:-1] if item["role"] in ("user", "assistant")]
     system_prompt = build_system_prompt(
@@ -398,9 +407,11 @@ def finish_session(scenario, reason):
     if st.session_state.get("finished"):
         return
     end_session(st.session_state.session_id)
-    reply = MAX_TURNS_REPLY.format(max_turns=scenario["max_turns"]) if reason == "max_turns" else SAFE_EXIT_REPLY
-    st.session_state.chat_messages.append({"role": "assistant", "content": reply})
-    add_message(st.session_state.session_id, "assistant", reply)
+    # llm_end 时骗子那句回复已经落库，别再补一条结束语，否则会话尾部出现两条重复的助手消息
+    if reason != "llm_end":
+        reply = MAX_TURNS_REPLY.format(max_turns=scenario["max_turns"]) if reason == "max_turns" else SAFE_EXIT_REPLY
+        st.session_state.chat_messages.append({"role": "assistant", "content": reply})
+        add_message(st.session_state.session_id, "assistant", reply)
     st.session_state.finished = True
     st.session_state.pop("pending_turn", None)
 
@@ -412,6 +423,17 @@ def finish_session(scenario, reason):
 
 def send_turn(scenario, user_input):
     """处理一次用户发言：落库、判定是否到轮次上限、请求下一句。"""
+    text = (user_input or "").strip()
+    if not text:
+        st.session_state.flash = EMPTY_INPUT_HINT
+        st.rerun()
+    if len(text) > MAX_INPUT_CHARS:
+        text = text[:MAX_INPUT_CHARS]
+        st.session_state.flash = TOO_LONG_HINT
+    user_input = text
+    # 用户继续发言说明不再等重试，清掉上一轮的待重试状态，避免旧消息被重发
+    st.session_state.pop("pending_turn", None)
+
     st.session_state.chat_messages.append({"role": "user", "content": user_input})
     add_message(st.session_state.session_id, "user", user_input)
     st.session_state.round_count += 1
@@ -655,6 +677,9 @@ elif page == "复盘报告":
         st.info("复盘正在生成中，请稍候刷新。")
     elif status == "failed":
         st.warning("上次复盘生成失败，可以重新生成。")
+        if analysis.get("error_message"):
+            with st.expander("失败原因（排查用）"):
+                st.code(analysis["error_message"])
     else:
         st.info("这一局还没有复盘报告，点击下方按钮立即生成。")
 
@@ -666,7 +691,8 @@ elif page == "复盘报告":
             if ok:
                 st.rerun()
             else:
-                st.error("复盘生成失败，请稍后重试。")
+                detail = (get_analysis(session_id) or {}).get("error_message")
+                st.error(detail or "复盘生成失败，请稍后重试。")
 
     st.divider()
     with st.expander("逐句对话与证据", expanded=True):
