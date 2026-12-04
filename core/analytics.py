@@ -42,6 +42,14 @@ DIMENSIONS = (
     ("completion", "场景完成", 10),
 )
 
+# 雷达图四个角只能放两字，否则 1366 宽的两栏布局会被裁掉；完整名字放页面标题里
+RADAR_LABELS = {
+    "risk_recognition": "识别",
+    "safety_decision": "应对",
+    "efficiency": "效率",
+    "completion": "完成",
+}
+
 
 def _query(sql: str, params: tuple = ()) -> pd.DataFrame:
     """执行只读查询，返回 DataFrame。"""
@@ -290,7 +298,7 @@ def build_radar_chart(dims: Dict[str, int]) -> Optional[go.Figure]:
     """四维能力雷达：识别 30 / 应对 40 / 效率 20 / 完成 10。"""
     if not dims:
         return None
-    categories = [label for _, label, _ in DIMENSIONS]
+    categories = [RADAR_LABELS[key] for key, _, _ in DIMENSIONS]
     values = [dims.get(key, 0) for key, _, _ in DIMENSIONS]
     maxima = [max_score for _, _, max_score in DIMENSIONS]
     fig = go.Figure(
@@ -303,11 +311,16 @@ def build_radar_chart(dims: Dict[str, int]) -> Optional[go.Figure]:
         )
     )
     fig.update_layout(
-        polar=dict(radialaxis=dict(visible=True, range=[0, 40], tickvals=[10, 20, 30, 40])),
+        polar=dict(
+            radialaxis=dict(
+                visible=True, range=[0, 40], tickvals=[10, 20, 30, 40], tickfont=dict(size=10)
+            ),
+            angularaxis=dict(tickfont=dict(size=12)),
+        ),
         showlegend=False,
         font=CHART_FONT,
-        margin=dict(l=40, r=40, t=40, b=40),
-        title="四维能力（满分 30/40/20/10）",
+        margin=dict(l=44, r=44, t=24, b=24),
+        height=340,
     )
     fig.update_traces(fillcolor="rgba(46,139,139,0.25)")
     return fig

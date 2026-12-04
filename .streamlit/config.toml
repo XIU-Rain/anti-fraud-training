@@ -1,0 +1,14 @@
+# 全局主题：主色 #0F766E，白底，错误用 Streamlit 默认红
+# Streamlit Cloud 会读取仓库里的这份配置，本地 streamlit run 同样生效
+
+[theme]
+base = "light"
+primaryColor = "#0F766E"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F3F6F5"
+textColor = "#1F2937"
+font = "sans serif"
+
+[client]
+# 隐藏右上角开发者菜单，演示时更干净
+toolbarMode = "minimal"

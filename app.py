@@ -95,6 +95,13 @@ PAGE_CSS = """
     .flag-row { display: flex; gap: 0.6rem; align-items: baseline; padding: 0.35rem 0; border-bottom: 1px dashed #e5e7eb; }
     .flag-evidence { flex: 1; line-height: 1.7; }
     .flag-sev { color: #6b7280; font-size: 0.8rem; }
+    /* 1366×768 投影：侧栏压窄一点，正文别被挤到横向滚动 */
+    [data-testid="stSidebar"] { min-width: 17rem; max-width: 17rem; }
+    .block-container { padding-top: 1.6rem; padding-bottom: 2rem; max-width: 1180px; }
+    .stDataFrame { font-size: 0.86rem; }
+    @media (max-height: 800px) {
+        .block-container { padding-top: 0.9rem; }
+    }
 </style>
 """
 
@@ -478,6 +485,10 @@ st.markdown(PAGE_CSS, unsafe_allow_html=True)
 
 st.sidebar.title("验诈局")
 st.sidebar.caption("反诈情景模拟训练")
+# 深链接：?page=复盘报告 之类可以直接落到某一页，演示卡片和排查时省去点击
+_page_param = st.query_params.get("page", "")
+if _page_param in PAGES and "page_navigation" not in st.session_state:
+    st.session_state.page_navigation = _page_param
 page = st.sidebar.radio("功能导航", PAGES, key="page_navigation")
 st.sidebar.divider()
 st.sidebar.caption("本工具用于训练，模拟内容均为虚构，请勿用于真实诈骗。")
@@ -505,7 +516,7 @@ if page == "训练大厅":
 
     groups = group_by_type(SCENARIOS)
     columns = st.columns(len(groups))
-    for column, (scam_type, variants) in zip(columns, groups.items()):
+    for index, (column, (scam_type, variants)) in enumerate(zip(columns, groups.items())):
         with column, st.container(border=True):
             st.markdown(f"### {scam_type}")
             difficulties = [item["difficulty"] for item in variants]
@@ -526,7 +537,8 @@ if page == "训练大厅":
             st.button(
                 "继续训练" if pending else "开始训练",
                 key=f"hall_start_{scam_type}",
-                type="primary",
+                # 每页只把一个按钮做成主按钮，避免三张卡互相抢视觉焦点
+                type="primary" if index == 0 else "secondary",
                 use_container_width=True,
                 on_click=start_training,
                 args=(scam_type, chosen),
@@ -762,11 +774,12 @@ elif page == "成长报告":
     metric_cols[2].metric("最高分", f'{summary["best_score"]:.1f}')
     metric_cols[3].metric("危险操作", f'{summary["danger_count"]} 次')
 
-    report_left, report_right = st.columns([1, 1])
+    report_left, report_right = st.columns([1.15, 1])
     with report_left:
         dims = get_latest_dims(user_id)
         radar = build_radar_chart(dims)
         if radar:
+            st.markdown("**四维能力（满分 30/40/20/10）**")
             st.plotly_chart(radar, use_container_width=True)
         else:
             st.info("最近一局还没有四维分项（旧口径或尚未复盘），雷达图暂不可用。")

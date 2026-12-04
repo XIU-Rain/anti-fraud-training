@@ -59,6 +59,14 @@ python -m pytest -q
 角色 Prompt 优先读取 `prompts/scammer_v1.md`，缺失时自动回落到 `prompts/scammer_v0.1.md`。
 `data/scenarios_d4_supplement.json` 里的 `red_flags_structured` 会并入场景，在复盘页「本场景的结构化风险点」里展示；文件缺失时自动跳过。
 
+## 演示（D5）
+
+- 主题在 .streamlit/config.toml：主色 #0F766E、白底、侧栏 17rem；1366×768 投影下不出现横向滚动。
+- 深链接：?page=复盘报告 直接打开指定页面，?u=... 指定访客身份。
+- 演示账号：?u=d3a000000001（昵称「游客-d3a000」，含 2 条已结束的训练记录）。
+- 一键重置：python scripts/reset_demo.py --yes，30 秒内恢复成固定的 2 条演示数据。
+- 5 步演示路径与兜底话术见 docs/demo_path.md。
+
 ## 维护
 
 ```powershell
