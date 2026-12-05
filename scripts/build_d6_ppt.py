@@ -120,7 +120,7 @@ SLIDES = [
         "facts": [
             "105 个自动化测试全绿，7 个页面全部可跑",
             "断网时对话在 3 秒内给降级提示，页面不卡死",
-            "数据只存在本地 SQLite，不出机器",
+            "成绩与对话只存本地 SQLite，不建用户库",
             "排行榜默认关闭，开启也只显示匿名昵称",
         ],
         "right_title": "已知边界",
@@ -130,7 +130,7 @@ SLIDES = [
             "教师端、多校部署尚未开始",
         ],
         "extra": 2,
-        "script": "工程上，105 个自动化测试全绿，七个页面都能跑；断网时对话给降级提示，不卡死；数据只存本地 SQLite；排行榜只显示匿名昵称。",
+        "script": "工程上，105 个自动化测试全绿，七个页面都能跑；断网时对话给降级提示，不卡死；成绩与对话只存本地 SQLite，不建用户库；排行榜只显示匿名昵称。",
     },
     {
         "kicker": "07 下一步",
@@ -138,9 +138,10 @@ SLIDES = [
         "steps": [
             ("本周", "8—10 人真实内测，收匿名数据"),
             ("下周", "用真实数据校准四维权重与风险标签"),
-            ("之后", "补 3 个场景、做教师端、多校部署"),
+            ("之后", "再补 3 类场景、做教师端、多校部署"),
         ],
         "closing": "把「别被骗」变成一件可以练、可以评、可以改的事。谢谢。",
+        "note": "本产品为反诈模拟训练，话术与案例均为虚构；真实遇骗请拨 96110、联系学校保卫处，或用国家反诈中心 App 举报。",
         "extra": 0,
         "script": "下一步是 8 到 10 人真实内测，用匿名数据校准评分，再补三类场景和教师端。这就是验诈局：把「别被骗」变成可以练的一件事。谢谢。",
     },
@@ -387,6 +388,8 @@ def slide_next(prs, data, index):
         add_text(slide, x + Inches(0.32), Inches(3.15), Inches(3.0), Inches(1.4), body, 15, line=1.35)
     rect(slide, Inches(0.9), Inches(5.15), Inches(11.6), Inches(0.95), ACCENT_SOFT)
     add_text(slide, Inches(1.2), Inches(5.36), Inches(11.0), Inches(0.55), data["closing"], 18, bold=True, color=ACCENT)
+    if data.get("note"):
+        add_text(slide, Inches(0.9), Inches(6.35), Inches(11.6), Inches(0.4), data["note"], 10.5, color=MUTED)
     footer(slide, index)
     notes(slide, data["script"])
     return slide
