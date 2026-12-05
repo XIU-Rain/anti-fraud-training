@@ -1,0 +1,39 @@
+{
+  "generated_at": "2026-12-05T23:11:18+08:00",
+  "scanned_files": [
+    "docs\\D1-B_内容交付.md",
+    "docs\\D2-B_内容交付.md",
+    "docs\\D3-B_交付说明.md",
+    "docs\\D4-B_交付说明.md",
+    "docs\\D4-B_内容交付.md",
+    "docs\\D5-B_prompt_R2_建议稿.md",
+    "docs\\D5-B_交付说明.md",
+    "docs\\D5-B_内容交付.md",
+    "docs\\D5-C_P0P1清单.md",
+    "docs\\D5-C_测试报告.md",
+    "docs\\D5-日报_2026-12-04.md",
+    "docs\\D6-B_交付说明.md",
+    "docs\\D6-B_内容交付.md",
+    "docs\\demo_path.md",
+    "docs\\facts.md",
+    "docs\\llm.md",
+    "docs\\PRD.md",
+    "docs\\Q&A.md",
+    "docs\\regression.md",
+    "docs\\内测数据表.md"
+  ],
+  "hits": [
+    {
+      "file": "docs\\demo_path.md",
+      "line": 9,
+      "column": 33,
+      "type": "百分比绝对化",
+      "snippet": "100%",
+      "suggestion": "删掉百分比，改成“显著提升识别能力”；确实有实测数据时写“N=xx 的测试中 xx%”"
+    }
+  ],
+  "by_type": {
+    "百分比绝对化": 1
+  },
+  "verdict": "有命中，需改文案"
+}
