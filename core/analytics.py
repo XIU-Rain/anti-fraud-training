@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+
 """分析层：个人报告、历史、排行榜与图表。
 
 对外 API 与 C 线（feat/c-data 的 core/analytics.py）保持一致：
@@ -9,6 +10,7 @@ build_trend_chart / build_scenario_bar。在此基础上增加了个人的
 数据只读 sessions / analyses 两张表：分数在复盘完成时由
 db.save_session_result 回写到 sessions，四维分项来自
 analyses.result_json（30/40/20/10 口径）。
+
 """
 
 from __future__ import annotations
@@ -21,7 +23,9 @@ import plotly.express as px
 
 from core.db import get_conn
 
+
 # 统一配色（控制在 3 色，和页面主色一致）
+
 COLORS = {
     "primary": "#2E8B8B",
     "secondary": "#F2A65A",
@@ -30,12 +34,21 @@ COLORS = {
 
 CHART_FONT = dict(size=14)
 
+
 DIMENSIONS = (
     ("risk_recognition", "风险识别", 30),
     ("safety_decision", "安全应对", 40),
     ("efficiency", "响应效率", 20),
     ("completion", "场景完成", 10),
 )
+
+# 雷达图四个角只能放两字，否则 1366 宽的两栏布局会被裁掉；完整名字放页面标题里
+RADAR_LABELS = {
+    "risk_recognition": "识别",
+    "safety_decision": "应对",
+    "efficiency": "效率",
+    "completion": "完成",
+}
 
 
 def _query(sql: str, params: tuple = ()) -> pd.DataFrame:
@@ -232,14 +245,17 @@ def export_sessions_csv(user_id: Optional[int] = None) -> str:
 
 
 # ---------------------------------------------------------------- 图表
+
 def build_trend_chart(progress: pd.DataFrame) -> Optional[go.Figure]:
     """最近训练总分趋势。"""
     if progress is None or progress.empty:
         return None
+
     fig = px.line(
         progress,
         x="started_at",
         y="score",
+
         markers=True,
         title="最近训练总分",
         color_discrete_sequence=[COLORS["primary"]],
@@ -267,10 +283,12 @@ def build_scenario_bar(breakdown: pd.DataFrame, titles: Optional[Dict[str, str]]
         text="avg_score",
     )
     fig.update_traces(textposition="outside")
+
     fig.update_layout(
         showlegend=False,
         font=CHART_FONT,
         margin=dict(l=30, r=30, t=50, b=30),
+
         yaxis_range=[0, 100],
     )
     return fig
@@ -280,7 +298,7 @@ def build_radar_chart(dims: Dict[str, int]) -> Optional[go.Figure]:
     """四维能力雷达：识别 30 / 应对 40 / 效率 20 / 完成 10。"""
     if not dims:
         return None
-    categories = [label for _, label, _ in DIMENSIONS]
+    categories = [RADAR_LABELS[key] for key, _, _ in DIMENSIONS]
     values = [dims.get(key, 0) for key, _, _ in DIMENSIONS]
     maxima = [max_score for _, _, max_score in DIMENSIONS]
     fig = go.Figure(
@@ -293,11 +311,16 @@ def build_radar_chart(dims: Dict[str, int]) -> Optional[go.Figure]:
         )
     )
     fig.update_layout(
-        polar=dict(radialaxis=dict(visible=True, range=[0, 40], tickvals=[10, 20, 30, 40])),
+        polar=dict(
+            radialaxis=dict(
+                visible=True, range=[0, 40], tickvals=[10, 20, 30, 40], tickfont=dict(size=10)
+            ),
+            angularaxis=dict(tickfont=dict(size=12)),
+        ),
         showlegend=False,
         font=CHART_FONT,
-        margin=dict(l=40, r=40, t=40, b=40),
-        title="四维能力（满分 30/40/20/10）",
+        margin=dict(l=44, r=44, t=24, b=24),
+        height=340,
     )
     fig.update_traces(fillcolor="rgba(46,139,139,0.25)")
     return fig
@@ -323,4 +346,5 @@ def build_compare_chart(first: Optional[float], latest: Optional[float]) -> Opti
         yaxis_range=[0, 100],
         showlegend=False,
     )
+
     return fig

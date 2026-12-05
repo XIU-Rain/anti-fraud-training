@@ -48,7 +48,13 @@ from core.db import (
 from core.formatting import escape_html, highlight_evidence
 from core.knowledge import filter_cards, group_by_category, load_knowledge
 from core.llm import chat
-from core.report import build_judge_index, classify_risk_level, collect_suggestions, label_names
+from core.report import (
+    LABEL_NAMES,
+    build_judge_index,
+    classify_risk_level,
+    collect_suggestions,
+    label_names,
+)
 from core.scenarios import (
     build_system_prompt,
     difficulty_label,
@@ -74,6 +80,10 @@ MAX_TURNS_REPLY = (
 )
 SAFE_EXIT_REPLY = "本局训练已结束。你可以查看逐句复盘，看看哪些话术其实都是危险信号。"
 RETRY_HINT = "对方暂时没有回应，你的消息已经保存，可以直接重试。"
+# 单条消息上限：超过就截断（接口对超长输入会慢到超时，也浪费 token）
+MAX_INPUT_CHARS = 5000
+EMPTY_INPUT_HINT = "请输入内容后再发送。"
+TOO_LONG_HINT = f"单条消息最多 {MAX_INPUT_CHARS} 字，已截断后发送。"
 
 PAGE_CSS = """
 <style>
@@ -91,6 +101,13 @@ PAGE_CSS = """
     .flag-row { display: flex; gap: 0.6rem; align-items: baseline; padding: 0.35rem 0; border-bottom: 1px dashed #e5e7eb; }
     .flag-evidence { flex: 1; line-height: 1.7; }
     .flag-sev { color: #6b7280; font-size: 0.8rem; }
+    /* 1366×768 投影：侧栏压窄一点，正文别被挤到横向滚动 */
+    [data-testid="stSidebar"] { min-width: 17rem; max-width: 17rem; }
+    .block-container { padding-top: 1.6rem; padding-bottom: 2rem; max-width: 1180px; }
+    .stDataFrame { font-size: 0.86rem; }
+    @media (max-height: 800px) {
+        .block-container { padding-top: 0.9rem; }
+    }
 </style>
 """
 
@@ -214,9 +231,10 @@ def run_session_analysis(session_id):
         risk_level = classify_risk_level(total, bool(result.get("dangerous_action")))
         save_session_result(session_id, total, risk_level, bool(result.get("dangerous_action")))
         return True
-    except Exception:
+    except Exception as exc:
         logger.exception("复盘生成失败：session_id=%s", session_id)
-        save_analysis_failed(session_id, "复盘生成失败，请稍后重试")
+        # 把真实原因带进库，复盘页可展开查看，避免「分析失败无提示」只能看到一句套话
+        save_analysis_failed(session_id, f"复盘生成失败：{_short_error(exc)}")
         return False
 
 
@@ -371,6 +389,10 @@ def generate_reply(scenario):
 def retry_pending(scenario):
     """「重试获取回复」：用上一条用户消息重新请求 LLM。"""
     pending = st.session_state.get("pending_turn") or {}
+    if not pending:
+        # 双击/重复触发时 pending 已被上一轮清掉，直接返回，避免把上一条回复再发一遍（重复消息）
+        st.info("对方已经回复了，请直接继续对话。")
+        return
     text = pending.get("text") or st.session_state.chat_messages[-1]["content"]
     history = [item for item in st.session_state.chat_messages[:-1] if item["role"] in ("user", "assistant")]
     system_prompt = build_system_prompt(
@@ -398,9 +420,11 @@ def finish_session(scenario, reason):
     if st.session_state.get("finished"):
         return
     end_session(st.session_state.session_id)
-    reply = MAX_TURNS_REPLY.format(max_turns=scenario["max_turns"]) if reason == "max_turns" else SAFE_EXIT_REPLY
-    st.session_state.chat_messages.append({"role": "assistant", "content": reply})
-    add_message(st.session_state.session_id, "assistant", reply)
+    # llm_end 时骗子那句回复已经落库，别再补一条结束语，否则会话尾部出现两条重复的助手消息
+    if reason != "llm_end":
+        reply = MAX_TURNS_REPLY.format(max_turns=scenario["max_turns"]) if reason == "max_turns" else SAFE_EXIT_REPLY
+        st.session_state.chat_messages.append({"role": "assistant", "content": reply})
+        add_message(st.session_state.session_id, "assistant", reply)
     st.session_state.finished = True
     st.session_state.pop("pending_turn", None)
 
@@ -412,6 +436,17 @@ def finish_session(scenario, reason):
 
 def send_turn(scenario, user_input):
     """处理一次用户发言：落库、判定是否到轮次上限、请求下一句。"""
+    text = (user_input or "").strip()
+    if not text:
+        st.session_state.flash = EMPTY_INPUT_HINT
+        st.rerun()
+    if len(text) > MAX_INPUT_CHARS:
+        text = text[:MAX_INPUT_CHARS]
+        st.session_state.flash = TOO_LONG_HINT
+    user_input = text
+    # 用户继续发言说明不再等重试，清掉上一轮的待重试状态，避免旧消息被重发
+    st.session_state.pop("pending_turn", None)
+
     st.session_state.chat_messages.append({"role": "user", "content": user_input})
     add_message(st.session_state.session_id, "user", user_input)
     st.session_state.round_count += 1
@@ -456,6 +491,19 @@ st.markdown(PAGE_CSS, unsafe_allow_html=True)
 
 st.sidebar.title("验诈局")
 st.sidebar.caption("反诈情景模拟训练")
+# 深链接：?page=复盘报告 之类可以直接落到某一页，演示卡片和排查时省去点击
+_page_param = st.query_params.get("page", "")
+if _page_param in PAGES and "page_navigation" not in st.session_state:
+    st.session_state.page_navigation = _page_param
+# ?scenario=refund_basic_01 直接进某个场景（没有未完成会话时新开一局）
+_scenario_param = st.query_params.get("scenario", "")
+if _scenario_param in SCENARIO_BY_ID and "selected_scenario_id" not in st.session_state:
+    st.session_state.selected_scenario_id = _scenario_param
+    if "page_navigation" not in st.session_state:
+        st.session_state.page_navigation = "情景对话"
+# ?lb=1 直接打开排行榜（演示时不用现场点开关）
+if st.query_params.get("lb") == "1" and "leaderboard_enabled" not in st.session_state:
+    st.session_state.leaderboard_enabled = True
 page = st.sidebar.radio("功能导航", PAGES, key="page_navigation")
 st.sidebar.divider()
 st.sidebar.caption("本工具用于训练，模拟内容均为虚构，请勿用于真实诈骗。")
@@ -483,7 +531,7 @@ if page == "训练大厅":
 
     groups = group_by_type(SCENARIOS)
     columns = st.columns(len(groups))
-    for column, (scam_type, variants) in zip(columns, groups.items()):
+    for index, (column, (scam_type, variants)) in enumerate(zip(columns, groups.items())):
         with column, st.container(border=True):
             st.markdown(f"### {scam_type}")
             difficulties = [item["difficulty"] for item in variants]
@@ -504,7 +552,8 @@ if page == "训练大厅":
             st.button(
                 "继续训练" if pending else "开始训练",
                 key=f"hall_start_{scam_type}",
-                type="primary",
+                # 每页只把一个按钮做成主按钮，避免三张卡互相抢视觉焦点
+                type="primary" if index == 0 else "secondary",
                 use_container_width=True,
                 on_click=start_training,
                 args=(scam_type, chosen),
@@ -655,6 +704,9 @@ elif page == "复盘报告":
         st.info("复盘正在生成中，请稍候刷新。")
     elif status == "failed":
         st.warning("上次复盘生成失败，可以重新生成。")
+        if analysis.get("error_message"):
+            with st.expander("失败原因（排查用）"):
+                st.code(analysis["error_message"])
     else:
         st.info("这一局还没有复盘报告，点击下方按钮立即生成。")
 
@@ -666,7 +718,8 @@ elif page == "复盘报告":
             if ok:
                 st.rerun()
             else:
-                st.error("复盘生成失败，请稍后重试。")
+                detail = (get_analysis(session_id) or {}).get("error_message")
+                st.error(detail or "复盘生成失败，请稍后重试。")
 
     st.divider()
     with st.expander("逐句对话与证据", expanded=True):
@@ -736,11 +789,12 @@ elif page == "成长报告":
     metric_cols[2].metric("最高分", f'{summary["best_score"]:.1f}')
     metric_cols[3].metric("危险操作", f'{summary["danger_count"]} 次')
 
-    report_left, report_right = st.columns([1, 1])
+    report_left, report_right = st.columns([1.15, 1])
     with report_left:
         dims = get_latest_dims(user_id)
         radar = build_radar_chart(dims)
         if radar:
+            st.markdown("**四维能力（满分 30/40/20/10）**")
             st.plotly_chart(radar, use_container_width=True)
         else:
             st.info("最近一局还没有四维分项（旧口径或尚未复盘），雷达图暂不可用。")
@@ -888,7 +942,8 @@ elif page == "知识库":
                     st.markdown(f"**{card['title']}**")
                     st.caption(card["category"])
                     if card["signals"]:
-                        st.markdown("识别信号：\n" + "\n".join(f"- {item}" for item in card["signals"]))
+                        signal_text = "、".join(LABEL_NAMES.get(item, item) for item in card["signals"])
+                        st.markdown(f"识别信号：{signal_text}")
                     if card["actions"]:
                         st.markdown("正确做法：\n" + "\n".join(f"- {item}" for item in card["actions"]))
                     if card["tags"]:
@@ -918,5 +973,7 @@ elif page == "排行榜":
                 }
             )
             display.insert(0, "排名", range(1, len(display) + 1))
+            # 没记到用时的记录显示「—」，避免表格里冒出 None
+            display = display.fillna("—")
             st.dataframe(display, hide_index=True, use_container_width=True)
             st.caption("昵称形如「游客-xxxxxx」，由浏览器随机生成，不含任何个人信息。")

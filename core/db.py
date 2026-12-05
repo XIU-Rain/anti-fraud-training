@@ -75,7 +75,8 @@ def init_db(rebuild=True):
                 latency_ms  INTEGER,
                 risk_labels TEXT
             );
-
+            -- analyses 表由 ensure_analysis_table() 统一建（见下方），
+            -- 这里不要再写一份，否则列名漂移会让 executescript 整体失败。
             CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id);
             CREATE INDEX IF NOT EXISTS idx_messages_session ON messages(session_id);
             """
@@ -164,6 +165,9 @@ def add_user(nickname):
     return user_id
 
 
+
+
+
 def get_or_create_user(nickname):
     """按昵称查找用户；不存在时才创建。"""
     conn = get_conn()
@@ -230,8 +234,10 @@ def ensure_analysis_table():
                 "CREATE UNIQUE INDEX IF NOT EXISTS idx_analyses_session ON analyses(session_id)"
             )
         _migrate_session_analyses(conn)
+
     finally:
         conn.close()
+
 
 
 def _migrate_session_analyses(conn):
@@ -379,6 +385,8 @@ def get_analysis(session_id):
     try:
         row = conn.execute(
             """
+ 
+
             SELECT session_id, status, risk_score, safety_score, efficiency_score,
                    completion_score, total_score, result_json, error_message, updated_at
             FROM analyses
@@ -422,8 +430,11 @@ def get_analysis(session_id):
             "error_message": legacy["error_message"],
             "updated_at": legacy["updated_at"],
         }
+
     finally:
         conn.close()
+
+
 
 
 def list_analyses(limit=50):
@@ -464,3 +475,4 @@ def list_unscored_analyses():
     ).fetchall()
     conn.close()
     return [dict(row) for row in rows]
+
