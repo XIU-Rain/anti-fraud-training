@@ -8,6 +8,7 @@
     python scripts/d6_effect_report.py
 """
 
+import json
 import os
 import sqlite3
 import sys
@@ -23,11 +24,13 @@ from core.db import DB_PATH  # noqa: E402
 OUT_DIR = os.path.join(BASE_DIR, "docs", "figures")
 FONT_PATH = "C:/Windows/Fonts/msyh.ttc"
 FONT_BOLD = "C:/Windows/Fonts/msyhbd.ttc"
-SCENARIO_NAMES = {
-    "phone_police": "冒充公检法",
-    "fake_service": "冒充客服",
-    "fake_invest": "虚假投资",
-}
+def _scenario_names():
+    """场景 id → 中文名，以 data/scenarios.json 为唯一来源。"""
+    with open(os.path.join(BASE_DIR, "data", "scenarios.json"), encoding="utf-8") as fh:
+        return {row["id"]: row["scam_type"] for row in json.load(fh)["scenarios"]}
+
+
+SCENARIO_NAMES = _scenario_names()
 COLOR_MAIN = (37, 99, 235)
 COLOR_LIGHT = (147, 197, 253)
 COLOR_TEXT = (31, 41, 55)

@@ -32,11 +32,21 @@ from core.db import (
 )
 from core.report import classify_risk_level
 
+# 场景 id 必须来自 data/scenarios.json（否则历史/复盘页会显示裸 id 或「未知场景」）。
 SCENARIOS = [
-    ("phone_police", "hard"),
-    ("fake_service", "medium"),
-    ("fake_invest", "medium"),
+    ("refund_basic_01", "basic"),
+    ("brush_basic_01", "basic"),
+    ("teacher_basic_01", "basic"),
 ]
+
+
+def _validate_scenarios():
+    with open(os.path.join(BASE_DIR, "data", "scenarios.json"), encoding="utf-8") as fh:
+        known = {row["id"]: row for row in json.load(fh)["scenarios"]}
+    missing = [sid for sid, _ in SCENARIOS if sid not in known]
+    if missing:
+        raise SystemExit(f"场景 id 不存在于 data/scenarios.json：{missing}")
+    return known
 DEMO_USERS = ["演示用户 A", "演示用户 B", "演示用户 C", "演示用户 D", "演示用户 E", "演示用户 F"]
 
 TURNS = [
@@ -70,6 +80,7 @@ def _scores(progress, jitter=1.0):
 
 
 def seed(users, rounds, reset=False):
+    known = _validate_scenarios()
     init_db(rebuild=reset)
 
     user_ids = [add_user(name) for name in DEMO_USERS[:users]]
@@ -112,7 +123,7 @@ def seed(users, rounds, reset=False):
             total_sessions += 1
             print(
                 f"[{total_sessions:02d}] user={index + 1} round={r + 1} "
-                f"session={session_id} | {scenario_id} | total={result['total']}"
+                f"session={session_id} | {known[scenario_id]['title']} | total={result['total']}"
             )
 
     print(f"完成：{users} 个用户 × {rounds} 轮 = {total_sessions} 局")
