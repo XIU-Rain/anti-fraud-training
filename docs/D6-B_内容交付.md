@@ -116,7 +116,7 @@ python -m pytest -q
 |---|---|---|---|
 | 1 | 分支是否feat/b-knowledge | GitHub分支页确认当前分支为feat/b-knowledge，未新建其他分支 | 待亲自核对 |
 | 2 | 是否已同步develop | 分支提交历史包含develop最新提交（基线56076d02或更新）；同步PR已合并 | 待亲自核对 |
-| 3 | PR目标是否develop | D6交付PR的base分支为develop而非main；群里已说明改动 | 待亲自核对 |
+| 3 | 合入目标是否develop | B 线不建 PR、不操作 develop；A 合入时目标为 develop 与 main（A 的规则）；群里已说明改动 | 待亲自核对 |
 | 4 | 文件路径与字段是否符合要求 | data/knowledge.json为12条；tests/gold.jsonl为20条（id/category/text/expected_labels必有，部分条目另有note/expected_evidence/scenario_id）；prompts/*冲突取develop；core与scenarios未整份覆盖 | 待亲自核对 |
 | 5 | 测试摘要是否真实 | 附真实运行输出；规则、Mock、真实模型分开记录，Mock未写成真实模型达标 | 待亲自核对 |
 | 6 | 与A/C要求有无不一致 | 公共字段、8个标签ID、评分30/40/20/10封顶40口径一致；公共改动已群里确认 | 待亲自核对 |
@@ -134,4 +134,4 @@ python -m pytest -q
 | 无真实信息 | 通过 | 全部虚构占位；96110为官方求助渠道；来源未核验标待核验 |
 | 未把未验收项写成通过 | 通过 | 真实模型一致率与波动待验证；内测人数待人工确认；GitHub核对留待本人 |
 
-待补项：一是同步 PR #4 已合并、D6 三提交已推送（回读核验见交付记录），交付 PR 待 A 合并；二是 A 的 PPT 未收到，审核意见为检查清单与假设示例对照，拿到实际原文后逐条填入；三是内测人数、Gold 一致率、评分波动等数字待验证，引用须来自真实记录；四是 GitHub 核对清单需用户亲自登录完成。
+待补项：一是同步 PR #4 已合并、D6 提交已推送 feat/b-knowledge（回读核验见交付记录），合入 develop/main 待 A 执行；二是 A 的 PPT 未收到，审核意见为检查清单与假设示例对照，拿到实际原文后逐条填入；三是内测人数、Gold 一致率、评分波动等数字待验证，引用须来自真实记录；四是 GitHub 核对清单需用户亲自登录完成。

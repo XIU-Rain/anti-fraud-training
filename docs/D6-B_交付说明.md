@@ -67,18 +67,18 @@
 | docs/D6-B_内容交付.md | docx 七章仓库版（更正后） |
 | docs/D6-B_交付说明.md | 本说明 |
 
-提交拆分：①Q&A＋facts＋validate_facts（答辩口径闭环）②check_content_claims（文案扫描）③两份交付文档。目标分支 feat/b-knowledge，随后开 base=develop 的交付 PR。
+提交拆分：①Q&A＋facts＋validate_facts（答辩口径闭环）②check_content_claims（文案扫描）③两份交付文档。目标分支 feat/b-knowledge。B 线交付止于本分支推送，不建交付 PR、不操作 develop；合入 develop/main 由 A 按其规则执行。
 
 本地随附产物：验诈局_D6B_文案素材_v1.1.docx（v1.0 的更正版，七章结构不变，供答辩准备使用，不入库）。
 
 ## 五、同步状态与推送顺序
 
 - A 硬要求：每天开工先同步 develop 到自己分支。同步 PR #4（develop → feat/b-knowledge）已于 2026-12-05 合并，merge commit 5b2674d5，B 分支自此包含 develop 当前提交 56076d02，零冲突。
-- 推送顺序：同步 PR 合并 → 推 D6 三提交 → 回读 blob SHA 逐字节核验 → 开交付 PR（base=develop）。本批按此顺序执行；回读核验与交付 PR 状态见会话交付记录。
+- 推送顺序：同步 PR 合并 → 推 D6 提交 → 回读 blob SHA 逐字节核验。本批按此顺序执行；B 线不建交付 PR、不操作 develop，合入 develop/main 由 A 负责，群通知稿已备。
 
 ## 六、未完成与待确认（不写成已完成）
 
-1. 同步已完成（PR #4 合并）；D6 三提交已推送；交付 PR（base=develop）待 A 审核合并。
+1. 同步已完成（PR #4 合并）；D6 提交已推送 feat/b-knowledge；合入 develop/main 待 A 执行，B 线不建 PR、不碰 develop。
 2. A 的 PPT 未收到：第三章为检查清单＋假设示例对照，拿到原文后逐条填入实际表述。
 3. 待群确认：知识卡3个无场景线类别的命名与 schema 预留枚举对齐；supplement 34 vs 31 证据落点；feed 草稿正式入库；R2 重跑。
 4. 真实模型 Gold 一致率与评分波动：无 Key 未跑，验收线（≥80%、≤5分）保持待验证。
