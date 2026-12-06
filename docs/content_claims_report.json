@@ -1,6 +1,7 @@
 {
-  "generated_at": "2026-12-05T23:11:18+08:00",
+  "generated_at": "2026-12-06T11:10:40+08:00",
   "scanned_files": [
+    "README.md",
     "docs\\D1-B_内容交付.md",
     "docs\\D2-B_内容交付.md",
     "docs\\D3-B_交付说明.md",
@@ -12,8 +13,15 @@
     "docs\\D5-C_P0P1清单.md",
     "docs\\D5-C_测试报告.md",
     "docs\\D5-日报_2026-12-04.md",
+    "docs\\D6-A_3分钟逐字稿.md",
+    "docs\\D6-A_交付说明.md",
+    "docs\\D6-A_录屏预案.md",
+    "docs\\D6-A_彩排记录.md",
     "docs\\D6-B_交付说明.md",
     "docs\\D6-B_内容交付.md",
+    "docs\\D6-C_内测发现页.md",
+    "docs\\D6-C_断网检查记录.md",
+    "docs\\D6-C_最终数字表.md",
     "docs\\demo_path.md",
     "docs\\facts.md",
     "docs\\llm.md",
@@ -24,6 +32,38 @@
   ],
   "hits": [
     {
+      "file": "README.md",
+      "line": 85,
+      "column": 8,
+      "type": "网址/二维码链接",
+      "snippet": "https://share.streamlit.io>，找到你的",
+      "suggestion": "删掉具体网址，改成“从官方 App 内进入”"
+    },
+    {
+      "file": "docs\\D6-A_3分钟逐字稿.md",
+      "line": 12,
+      "column": 106,
+      "type": "绝对化词语",
+      "snippet": "零风险",
+      "suggestion": "改成“减少/降低风险”，不承诺结果"
+    },
+    {
+      "file": "docs\\D6-A_录屏预案.md",
+      "line": 13,
+      "column": 34,
+      "type": "百分比绝对化",
+      "snippet": "100%",
+      "suggestion": "删掉百分比，改成“显著提升识别能力”；确实有实测数据时写“N=xx 的测试中 xx%”"
+    },
+    {
+      "file": "docs\\D6-C_断网检查记录.md",
+      "line": 13,
+      "column": 41,
+      "type": "网址/二维码链接",
+      "snippet": "http://offline.invalid/v1`，调用",
+      "suggestion": "删掉具体网址，改成“从官方 App 内进入”"
+    },
+    {
       "file": "docs\\demo_path.md",
       "line": 9,
       "column": 33,
@@ -33,7 +73,9 @@
     }
   ],
   "by_type": {
-    "百分比绝对化": 1
+    "网址/二维码链接": 2,
+    "绝对化词语": 1,
+    "百分比绝对化": 2
   },
   "verdict": "有命中，需改文案"
 }
