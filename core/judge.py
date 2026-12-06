@@ -23,6 +23,7 @@ import logging
 import os
 import re
 import time
+from core.privacy import scrub
 from functools import lru_cache
 from pathlib import Path
 from typing import Any, Iterable, Sequence
@@ -105,7 +106,7 @@ def _redact(text: object) -> str:
     }
     for secret in sorted((value for value in secrets if value), key=len, reverse=True):
         redacted = redacted.replace(secret, "***")
-    return _KEY_PATTERN.sub("sk-***", redacted)
+    return scrub(_KEY_PATTERN.sub("sk-***", redacted))
 
 
 def _require_env() -> tuple[str, str, str]:

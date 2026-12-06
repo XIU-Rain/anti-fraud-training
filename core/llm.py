@@ -20,6 +20,7 @@ import re
 import time
 from typing import Any
 
+from core.privacy import scrub
 from openai import (
     APIConnectionError,
     APIError,
@@ -53,7 +54,7 @@ def _redact(value: Any) -> str:
     key = os.getenv("LLM_API_KEY", "").strip()
     if key and key in text:
         text = text.replace(key, "***")
-    return _KEY_PREFIX_RE.sub("sk-***", text)
+    return scrub(_KEY_PREFIX_RE.sub("sk-***", text))
 
 
 def _load_config() -> tuple[str, str, str]:

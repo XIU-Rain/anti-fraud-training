@@ -39,6 +39,43 @@ python -m scripts.init_db        # 建表
 streamlit run app.py
 ```
 
+## 5 步跑起来（新环境，10 分钟内）
+
+1. **装依赖**：`python -m venv .venv` → `.\.venv\Scripts\Activate.ps1` → `pip install -r requirements.txt`（D7 起版本已固定，见文末「依赖版本」）
+2. **配密钥**：`Copy-Item .env.example .env`，填 `LLM_API_KEY` / `LLM_BASE_URL` / `LLM_MODEL`
+3. **初始化数据库**：`python -m scripts.init_db`（建表 + 索引，已有库会自动跳过）
+4. **灌演示数据**：`python scripts/reset_demo.py --yes --rebuild`（1 个演示账号 + 2 条固定训练记录）
+5. **启动**：`streamlit run app.py`，打开 <http://localhost:8501/?u=d3a000000001>
+
+**演示账号**：`?u=d3a000000001`（昵称「游客-d3a000」，2 条已结束、已出分的训练记录）；把 `u` 换成任意 12 位十六进制就是新访客。
+**重置**：`python scripts/reset_demo.py --yes`（不重建库）；要彻底重来加 `--rebuild`。
+
+### 备份与恢复（SQLite）
+
+```powershell
+python scripts/backup_db.py                                  # 备份到 backup/app_YYYYMMDD.db，自动校验完整性
+python scripts/backup_db.py --restore backup/app_20261206.db # 恢复（会先自动另存 pre_restore_时间戳.db）
+```
+
+不依赖脚本的手动三步（先停 streamlit 再操作）：
+
+```powershell
+Copy-Item data\app.db backup\app_20261206.db     # 1 备份
+Copy-Item backup\app_20261206.db data\app.db     # 2 恢复
+Remove-Item data\app.db-wal, data\app.db-shm -ErrorAction SilentlyContinue  # 3 清残留 WAL/SHM
+```
+
+### 数据清理、导出与隐私扫描（D7-C）
+
+```powershell
+python scripts/d7_clean_db.py                # 预览：删测试用户/对话，只留演示账号 2 条 demo（加 --yes 执行）
+python scripts/d7_export_csv.py              # 导出 data/exports/demo_sessions.csv 与 demo_messages.csv
+python scripts/d7_pii_scan.py                # 扫手机号/身份证/邮箱/Key，命中则退出码 1
+```
+
+- 日志与报错统一走 `core/privacy.py` 的 `scrub()`：手机号 `138****5678`、身份证 `110101********1234`、邮箱 `z***@example.com`、Key `sk-***`。
+- 演示库只有固定演示对话，不含真实姓名/学号/手机号；导出 CSV 前也会过一遍脱敏。
+
 ## 测试
 
 ```powershell
@@ -103,6 +140,21 @@ LLM_MODEL = "deepseek-chat"
 - 超时：换网络或减小 `core/llm.py` 里的 `REQUEST_TIMEOUT`。
 
 改过 `core/` 下的代码后：本地要重启 `streamlit run app.py`；云端 push 到应用连接的分支后会自动重新部署（约 1—3 分钟）。
+
+## 依赖版本
+
+`requirements.txt` 已固定到实测版本（2026-12-06 全新 venv 安装 + 105 个测试通过）：
+
+| 包 | 版本 |
+| --- | --- |
+| streamlit | 1.68.0 |
+| openai | 3.63.0 |
+| python-dotenv | 1.2.4 |
+| plotly | 7.2.0 |
+| pandas | 3.1.2 |
+| pytest | 9.2.0 |
+
+升级依赖时先改 `requirements.txt`，再在新 venv 里 `pip install -r requirements.txt && python -m pytest -q` 跑通后提交。
 
 ## 免责声明
 

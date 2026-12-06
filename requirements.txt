@@ -1,11 +1,10 @@
-
-# 验诈局项目依赖（Python 3.11+）
+# 验诈局项目依赖（Python 3.11）
 # 安装：python -m pip install -r requirements.txt
+# D7-C：全部固定到实测版本（2026-12-06，venv 全新安装 + 105 个测试通过）
 
-streamlit>=1.36
-openai>=1.40
-python-dotenv>=1.0
-plotly>=5.20
-pandas>=2.2
-pytest>=8.0
-
+streamlit==1.68.0
+openai==3.63.0
+python-dotenv==1.2.4
+plotly==7.2.0
+pandas==3.1.2
+pytest==9.2.0

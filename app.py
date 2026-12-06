@@ -55,6 +55,7 @@ from core.report import (
     collect_suggestions,
     label_names,
 )
+from core.privacy import scrub
 from core.scenarios import (
     build_system_prompt,
     difficulty_label,
@@ -360,7 +361,7 @@ def _short_error(exc):
     text = " ".join(str(exc).split())
     if not text:
         text = type(exc).__name__
-    return text[:400]
+    return scrub(text[:400])
 
 
 def generate_reply(scenario):
