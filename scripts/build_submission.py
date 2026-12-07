@@ -5,13 +5,14 @@
 不含 .git、.env、data/app.db、__pycache__、.venv，也不含未提交改动。
 
 产物（默认输出到仓库同级的 _release/）：
-    验诈局_反诈教育_队长XIU-Rain_20261206_v1.0.zip
+    验诈局_反诈教育_队长XIU-Rain_<日期>_<版本>.zip
     同名 .sha256 校验文件
     RELEASE.txt  版本、commit、文件数、大小、SHA-256、构建时间
 
 用法：
     python scripts/build_submission.py                     # 默认 ref=v1.0
-    python scripts/build_submission.py --ref rc-v1.0
+    python scripts/build_submission.py --ref v1.1
+    python scripts/build_submission.py --ref v1.1 --version v1.1
     python scripts/build_submission.py --backup "D:/yanzhaju/backup" "X:/U盘"
 """
 
@@ -28,7 +29,6 @@ from datetime import datetime
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEFAULT_OUT = os.path.join(os.path.dirname(BASE_DIR), "_release")
-PREFIX = "yanzhaju-v1.0/"
 
 
 def git(*args: str) -> str:
@@ -51,6 +51,7 @@ def sha256_of(path: str) -> str:
 def main() -> int:
     parser = argparse.ArgumentParser(description="D7-A 提交包构建")
     parser.add_argument("--ref", default="v1.0", help="导出的 git ref（默认 v1.0）")
+    parser.add_argument("--version", default="", help="版本号（默认从 ref 推导，如 v1.1）")
     parser.add_argument("--out-dir", default=DEFAULT_OUT, help="输出目录")
     parser.add_argument("--name", default="", help="包名（不含扩展名）")
     parser.add_argument("--backup", nargs="*", default=[], help="额外备份目录（可多个）")
@@ -65,7 +66,9 @@ def main() -> int:
         return 1
 
     today = datetime.now().strftime("%Y%m%d")
-    name = args.name or f"验诈局_反诈教育_队长XIU-Rain_{today}_v1.0"
+    version = args.version or (args.ref if args.ref.startswith("v") else "v1.0")
+    prefix = f"yanzhaju-{version}/"
+    name = args.name or f"验诈局_反诈教育_队长XIU-Rain_{today}_{version}"
     out_dir = os.path.abspath(args.out_dir)
     os.makedirs(out_dir, exist_ok=True)
     zip_path = os.path.join(out_dir, name + ".zip")
@@ -74,7 +77,7 @@ def main() -> int:
         os.remove(zip_path)
 
     archive = subprocess.run(
-        ["git", "archive", "--format=zip", f"--prefix={PREFIX}", "-o", zip_path, args.ref],
+        ["git", "archive", "--format=zip", f"--prefix={prefix}", "-o", zip_path, args.ref],
         cwd=BASE_DIR, capture_output=True, text=True, encoding="utf-8",
     )
     if archive.returncode != 0:

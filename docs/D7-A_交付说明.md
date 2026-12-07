@@ -1,6 +1,6 @@
 # D7-A 交付说明（提交、回执与备份）
 
-> 对应《验诈局·一周详细执行计划书》D7-A / 2026-12-06。A 线交付，B/C 分支已核对。
+> 对应《验诈局·一周详细执行计划书》D7-A / 2026-12-07（v1.1 文档更新）。A 线交付，B/C 分支已核对。
 
 ## 交付物
 
@@ -12,8 +12,8 @@
 | `docs/D7-A_群公告.md` | 提交完成公告（含待填的备份位置与紧急联系人） |
 | `scripts/verify_release.py` | 发布自检：密钥、禁止入库、工作区、隐私、依赖、README、tag，共 8 项 |
 | `scripts/build_submission.py` | 用 `git archive` 从 tag 生成干净提交包 + SHA-256 + `RELEASE.txt` |
-| 提交包 | `_release/验诈局_反诈教育_队长XIU-Rain_20261206_v1.0.zip`（仓库外，含 `RELEASE.txt` / `.sha256`） |
-| `v1.0` 标签 | 打在发布 commit 上，可回溯到唯一的树 |
+| 提交包 | `_release/验诈局_反诈教育_队长XIU-Rain_20261207_v1.1.zip`（仓库外，含 `RELEASE.txt` / `.sha256`） |
+| `v1.1` 标签 | 打在发布 commit 上，可回溯到唯一的树 |
 | 回执截图 | **待人工**：计划书要求"提交后截图回执"，本地无赛事平台入口 |
 
 ## 验收对照（D7-A 四条）
@@ -21,8 +21,8 @@
 | 验收项 | 状态 | 证据 / 说明 |
 | --- | --- | --- |
 | 回执有截图 | ❌ 待人工 | 需在赛事平台完成上传后截图；提交包已就绪，命令见下 |
-| 链接可打开 | ⚠️ 未验证 | 仓库内没有已部署的公网链接（README 只写了 Streamlit Cloud 配置步骤）；需人工用无痕模式打开并截图 |
-| tag 可回溯 | ✅ | `git tag -n v1.0` / `git rev-list -n1 v1.0`；包体由该 tag 导出，`RELEASE.txt` 记录 commit 与 SHA-256 |
+| 链接可打开 | ✅ 已通过 | 公网地址 <https://anti-fraud-training-ndgtnatr2nb57qmcpszuwj.streamlit.app/>；2026-12-07 用无登录会话实测可打开（7 页导航、3 个场景、Secrets 环境自检通过），无登录墙；截图归档 `_release/回执/公网验证_20261207/` |
+| tag 可回溯 | ✅ | `git tag -n v1.1` / `git rev-list -n1 v1.1`；包体由该 tag 导出，`RELEASE.txt` 记录 commit 与 SHA-256 |
 | A 能独立启动 | ✅ | 新环境按 README 5 步；105 个测试通过；断网下 7 个页面可打开（`scripts/d6_offline_check.py`） |
 
 ## B / C 分支核对结论
@@ -39,7 +39,7 @@
 ## 最终 Review 记录（可复跑）
 
 ```bash
-python scripts/verify_release.py --tag v1.0
+python scripts/verify_release.py --tag v1.1
 ```
 
 | 检查项 | 结果 |
@@ -51,7 +51,7 @@ python scripts/verify_release.py --tag v1.0
 | 隐私（`data/app.db` 昵称与对话） | 手机号 / 邮箱 / 身份证号 0 命中 |
 | 依赖固定 | ⚠️ 6 条均为 `>=` 范围，未固定版本（D7-C 待办） |
 | README 四步 | 启动 / 建库 / 重置 / 测试命令齐全 |
-| `v1.0` 标签 | 指向 HEAD |
+| `v1.1` 标签 | 指向 HEAD |
 
 另有：
 
@@ -63,9 +63,9 @@ python scripts/verify_release.py --tag v1.0
 ## 复现提交包
 
 ```bash
-python scripts/verify_release.py --tag v1.0
-python scripts/build_submission.py --ref v1.0 \
-  --backup "D:/yanzhaju/backup" "C:/Users/35719/Documents/验诈局_提交备份_20261206"
+python scripts/verify_release.py --tag v1.1
+python scripts/build_submission.py --ref v1.1 \
+  --backup "D:/yanzhaju/backup" "C:/Users/35719/Documents/验诈局_提交备份_20261207"
 ```
 
 `build_submission.py` 用 `git archive` 导出 tag 快照，因此包内**不含** `.git`、`.env`、`data/app.db`、`__pycache__`、`.venv`，也不含任何未提交改动。

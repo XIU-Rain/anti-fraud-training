@@ -1,7 +1,7 @@
-# HANDOVER · 验诈局 v1.0
+# HANDOVER · 验诈局 v1.1
 
 > 交接对象：赛后接手的人 / 下一届队友 / 指导教师
-> 交接时间：2026-12-06 ｜ 版本：v1.0 ｜ 仓库：<https://github.com/XIU-Rain/anti-fraud-training>
+> 交接时间：2026-12-07 ｜ 版本：v1.1 ｜ 仓库：<https://github.com/XIU-Rain/anti-fraud-training>
 
 ## 1. 这是什么
 
@@ -60,8 +60,8 @@ LLM_MODEL=deepseek-chat
 ```bash
 python -m pytest -q                              # 105 个测试
 python scripts/d6_offline_check.py               # 断网 7 页自检
-python scripts/verify_release.py --tag v1.0      # 发布自检（密钥/隐私/依赖/tag）
-python scripts/build_submission.py --ref v1.0    # 出提交包 + SHA-256
+python scripts/verify_release.py --tag v1.1      # 发布自检（密钥/隐私/依赖/tag）
+python scripts/build_submission.py --ref v1.1    # 出提交包 + SHA-256
 python scripts/backup_db.py                      # 备份 data/app.db
 ```
 
@@ -72,27 +72,27 @@ python scripts/backup_db.py                      # 备份 data/app.db
 | GitHub | 账号 `XIU-Rain`，仓库 `XIU-Rain/anti-fraud-training`；SSH 密钥 `~/.ssh/id_ed25519`（已加入账号，`ssh -T git@github.com` 可验） |
 | git 提交身份 | 全局 `user.name=XIU-Rain`、`user.email=lyc1113718526@qq.com` |
 | LLM Key | 只在队长本机 `.env` 与 Streamlit Cloud Secrets 中，**不写进仓库/文档/群文件**；交接时当面或私聊传递 |
-| 部署（如有） | Streamlit Community Cloud，Settings → Secrets 贴 `LLM_API_KEY/LLM_BASE_URL/LLM_MODEL` |
+| 部署（线上） | <https://anti-fraud-training-ndgtnatr2nb57qmcpszuwj.streamlit.app/>；Streamlit Community Cloud，Secrets 已配 `LLM_API_KEY/LLM_BASE_URL/LLM_MODEL` |
 | 赛事平台 | 提交账号由队长持有，回执截图存 `_release/回执/` |
 
 ## 7. 版本与备份
 
 | 项 | 位置 |
 | --- | --- |
-| 发布 tag | `v1.0`（`git rev-list -n1 v1.0` 可回溯）；上一里程碑 `rc-v1.0` |
-| 提交包 | `_release/验诈局_反诈教育_队长XIU-Rain_20261206_v1.0.zip` + `.sha256` + `RELEASE.txt` |
+| 发布 tag | `v1.1`（`git rev-list -n1 v1.1` 可回溯，2026-12-07 文档更新）；上一版 `v1.0`；里程碑 `rc-v1.0` |
+| 提交包 | `_release/验诈局_反诈教育_队长XIU-Rain_20261207_v1.1.zip` + `.sha256` + `RELEASE.txt` |
 | 备份 1（本地） | `C:\Users\35719\Desktop\program\_release\` |
 | 备份 2（D 盘） | `D:\yanzhaju\backup\` |
 | 备份 3（网盘/U 盘） | **待人工上传**，上传后把位置补在这里 |
 
-包体由 `git archive` 从 `v1.0` 导出，不含 `.git`、`.env`、`data/app.db`。
+包体由 `git archive` 从 `v1.1` 导出，不含 `.git`、`.env`、`data/app.db`。
 
 ## 8. 已知限制与遗留
 
 | 优先级 | 事项 | 状态 |
 | --- | --- | --- |
 | P0 | 真实赛事平台上传与回执截图 | 待人工（无平台入口） |
-| P0 | 公网部署链接的无痕验证 | 待人工（本地未部署） |
+| P0 | 公网部署链接的无痕验证 | ✅ 已通过（2026-12-07 匿名无登录会话实测：7 页、3 场景、Secrets 自检正常；链接见 README 顶部） |
 | P1 | 3 分钟演示录屏 MP4（D6 遗留） | 未录制；断网可先用本地版 |
 | P1 | D7-B 内容归档：`docs/content_changelog.md`、内容来源说明 | B 未交付 |
 | P1 | D7-C 数据清理：固定 `requirements.txt` 版本、导出演示 CSV、补 README 恢复命令 | C 未交付 |
@@ -113,6 +113,6 @@ python scripts/backup_db.py                      # 备份 data/app.db
 - [x] 本地 + D 盘两份备份
 - [ ] 网盘/U 盘备份（待人工）
 - [ ] 赛事平台回执（待人工）
-- [ ] 部署链接验证（待人工）
+- [x] 部署链接验证（2026-12-07 匿名会话实测通过，链接见 README 顶部）
 
 交接人：A（XIU-Rain） ｜ 接收人：________ ｜ 日期：________
