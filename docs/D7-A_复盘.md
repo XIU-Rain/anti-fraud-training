@@ -1,6 +1,7 @@
 # D7-A 30 分钟复盘（2026-12-06）
 
 > 形式：A 主笔，B/C 补充；只记结论，不追责。
+> 2026-12-07 补记：D7-B/C 四项已在桌面交付目录补齐（`content_changelog.md`、`content_sources.md`、固定 requirements、演示 CSV、README 备份/恢复），待重新出包/推送；本复盘正文保留 12-06 当时状态。
 
 ## 一、保留（有效做法）
 

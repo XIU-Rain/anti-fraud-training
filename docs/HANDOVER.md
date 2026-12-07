@@ -53,7 +53,7 @@ LLM_MODEL=deepseek-chat
 | `prompts/` | `scammer_v0.1/v1`、`judge_v1`，改动记录在 `prompts/CHANGELOG.md` |
 | `tests/gold.jsonl` | 20 条 Gold 标注对话 |
 | `scripts/` | 初始化、灌数、重置、备份、发布自检、出包 |
-| `docs/` | 每日交付说明、PRD、Q&A、事实清单、效果数据、提交清单 |
+| `docs/` | 每日交付说明、PRD、Q&A、事实清单、效果数据、提交清单；`risk_taxonomy.md`（标签口径）、`calibration.md`（真实模型验收方法）、`人工待办清单.md`（人工事项） |
 
 ## 5. 常用命令
 
@@ -73,7 +73,7 @@ python scripts/backup_db.py                      # 备份 data/app.db
 | git 提交身份 | 全局 `user.name=XIU-Rain`、`user.email=lyc1113718526@qq.com` |
 | LLM Key | 只在队长本机 `.env` 与 Streamlit Cloud Secrets 中，**不写进仓库/文档/群文件**；交接时当面或私聊传递 |
 | 部署（线上） | <https://anti-fraud-training-ndgtnatr2nb57qmcpszuwj.streamlit.app/>；Streamlit Community Cloud，Secrets 已配 `LLM_API_KEY/LLM_BASE_URL/LLM_MODEL` |
-| 赛事平台 | 提交账号由队长持有，回执截图存 `_release/回执/` |
+| 赛事平台 | 提交账号由队长持有，回执截图存交付目录 `回执/` |
 
 ## 7. 版本与备份
 
@@ -82,7 +82,7 @@ python scripts/backup_db.py                      # 备份 data/app.db
 | 发布 tag | `v1.1`（`git rev-list -n1 v1.1` 可回溯，2026-12-07 文档更新）；上一版 `v1.0`；里程碑 `rc-v1.0` |
 | 提交包 | `_release/验诈局_反诈教育_队长XIU-Rain_20261207_v1.1.zip` + `.sha256` + `RELEASE.txt` |
 | 备份 1（本地） | `C:\Users\35719\Desktop\program\_release\` |
-| 备份 2（D 盘） | `D:\yanzhaju\backup\` |
+| 备份 2（D 盘） | `D:\yanzhaju\backup\`（当前仅 v1.0；v1.1 待复制） |
 | 备份 3（网盘/U 盘） | **待人工上传**，上传后把位置补在这里 |
 
 包体由 `git archive` 从 `v1.1` 导出，不含 `.git`、`.env`、`data/app.db`。
@@ -94,8 +94,8 @@ python scripts/backup_db.py                      # 备份 data/app.db
 | P0 | 真实赛事平台上传与回执截图 | 待人工（无平台入口） |
 | P0 | 公网部署链接的无痕验证 | ✅ 已通过（2026-12-07 匿名无登录会话实测：7 页、3 场景、Secrets 自检正常；链接见 README 顶部） |
 | P1 | 3 分钟演示录屏 MP4（D6 遗留） | 未录制；断网可先用本地版 |
-| P1 | D7-B 内容归档：`docs/content_changelog.md`、内容来源说明 | B 未交付 |
-| P1 | D7-C 数据清理：固定 `requirements.txt` 版本、导出演示 CSV、补 README 恢复命令 | C 未交付 |
+| P1 | D7-B 内容归档：`docs/content_changelog.md`、内容来源说明 | ✅ 已补并推送 `main`：`docs/content_changelog.md`、`docs/content_sources.md`；现有 v1.1 zip 待重打包 |
+| P1 | D7-C 数据清理：固定 `requirements.txt` 版本、导出演示 CSV、补 README 恢复命令 | ✅ 已补并推送 `main`：`requirements.txt` 固定、`docs/demo_sessions.csv`、README 备份/恢复；现有 v1.1 zip 待重打包 |
 | P2 | 真人彩排 3 轮回填 `docs/D6-A_彩排记录.md` | 未做 |
 | P2 | 8—10 人真实内测 | 计划排在赛后 |
 

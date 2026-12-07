@@ -8,7 +8,7 @@
 - 本文件对应 D2 内容交付；代码侧见 `core/llm.py`、`docs/llm.md`、`prompts/scammer_v1.md`、`data/scenarios.schema.json`。
 - 六条场景草稿已在 D3 转换为 `data/scenarios.json`；结构化数据与本文件的自然语言草稿对应。
 - 场景草稿的 `difficulty` 用“基础/进阶”；D3 数据分别映射 `basic/advanced`，轮次上限固定为 10/12，不再使用 1/2 或默认 8。
-- D3 已统一 8 个风险信号 ID，并补齐 `title/red_flags/safe_actions/debrief` 字段；真实案例来源仍由 D7 补齐，不影响本阶段的虚构训练数据校验。
+- D3 已统一 8 个风险信号 ID，并补齐 `title/red_flags/safe_actions/debrief` 字段；真实案例来源见 `docs/content_sources.md`（2026-12-07 补齐，公开手法级，不引用具体个案）。
 - D3 的 `stages[]` 增加 `stage_name/text`，使 `red_flags.evidence` 能定位到具体原句；C 侧旧加载器的适配要求见 `docs/llm.md`。
 
 ---

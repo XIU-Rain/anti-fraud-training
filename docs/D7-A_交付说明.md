@@ -20,8 +20,8 @@
 
 | 验收项 | 状态 | 证据 / 说明 |
 | --- | --- | --- |
-| 回执有截图 | ❌ 待人工 | 需在赛事平台完成上传后截图；提交包已就绪，命令见下 |
-| 链接可打开 | ✅ 已通过 | 公网地址 <https://anti-fraud-training-ndgtnatr2nb57qmcpszuwj.streamlit.app/>；2026-12-07 用无登录会话实测可打开（7 页导航、3 个场景、Secrets 环境自检通过），无登录墙；截图归档 `_release/回执/公网验证_20261207/` |
+| 回执有截图 | ❌ 待人工 | 需在赛事平台完成上传后截图；补齐前提交包已就绪，重新出包后再上传，命令见下 |
+| 链接可打开 | ✅ 已通过 | 公网地址 <https://anti-fraud-training-ndgtnatr2nb57qmcpszuwj.streamlit.app/>；2026-12-07 用无登录会话实测可打开（7 页导航、3 个场景、Secrets 环境自检通过），无登录墙；截图归档 `回执/公网验证_20261207/`（手机 4G 未测，负责人决定不补） |
 | tag 可回溯 | ✅ | `git tag -n v1.1` / `git rev-list -n1 v1.1`；包体由该 tag 导出，`RELEASE.txt` 记录 commit 与 SHA-256 |
 | A 能独立启动 | ✅ | 新环境按 README 5 步；105 个测试通过；断网下 7 个页面可打开（`scripts/d6_offline_check.py`） |
 
@@ -31,10 +31,10 @@
 | --- | --- |
 | `feat/b-knowledge` 相对 `develop` | 落后 0 / 领先 0，`git diff develop..feat/b-knowledge` 为空 → B 的内容已全部合入，无未合并提交 |
 | `feat/c-data` 相对 `develop` | 同上，C 的函数与数据已全部合入 |
-| 远端一致性 | 两个分支的远端 tip 与本地一致，无未推送提交 |
-| D7-B / D7-C 交付物 | **未见**：无 `docs/content_changelog.md`、无 D7-C 交付说明/演示 CSV、`requirements.txt` 未固定版本 |
+| 远端一致性 | 本轮补齐提交已推送 GitHub `main`；`develop` 与 tag `v1.1` 仍指向 `2d21f4e` |
+| D7-B / D7-C 交付物 | **已补齐并推送 GitHub `main`**：`docs/content_changelog.md`、`docs/content_sources.md`、`docs/demo_sessions.csv`；`requirements.txt` 已固定版本；README 已加备份/恢复。现有 v1.1 zip 为补齐前构建，需重新出包；上述文件已推送 GitHub `main`。 |
 
-结论：B、C 两个分支"没有遗漏的旧工作"，但 **D7 当天的内容归档（D7-B）与数据清理/README/依赖固定（D7-C）尚未开工**，因此本提交包中的内容与依赖仍沿用 D6 状态。这两项列入"待 B/C 补齐"（见 `docs/HANDOVER.md` 遗留一节），不阻塞 A 线打包与自检，但会影响"赛后任何人拿到文件都能继续迭代"的完整度。
+结论：B、C 分支没有遗漏的旧工作。D7-B 的内容归档/来源说明与 D7-C 的依赖固定、演示 CSV、README 备份恢复，已在 `yanzhaju-v1.1` 补齐并推送 GitHub `main`；另补 `docs/risk_taxonomy.md`（标签口径）、`docs/calibration.md`（真实模型验收方法）、`docs/人工待办清单.md`，并修正 D3-B 的旧命令/旧测试数。本轮已推送 GitHub `main`，但未重新出包，现有 v1.1 zip 仍是补齐前状态；重新出包后，这两项即可从“待 B/C 补齐”移出。
 
 ## 最终 Review 记录（可复跑）
 
@@ -49,16 +49,16 @@ python scripts/verify_release.py --tag v1.1
 | 密钥扫描（sk- / api_key / password） | 0 命中 |
 | 禁止入库（.env / *.db / secrets.toml / `__pycache__`） | 0 命中 |
 | 隐私（`data/app.db` 昵称与对话） | 手机号 / 邮箱 / 身份证号 0 命中 |
-| 依赖固定 | ⚠️ 6 条均为 `>=` 范围，未固定版本（D7-C 待办） |
+| 依赖固定 | ✅ 6 条已固定为 `==`（2026-12-07 补齐；在 git 仓库根目录重跑 `verify_release.py` 时应无此 WARN） |
 | README 四步 | 启动 / 建库 / 重置 / 测试命令齐全 |
 | `v1.1` 标签 | 指向 HEAD |
 
 另有：
 
-- `python -m pytest -q` → **105 passed**（14.1s）。
+- `python -m pytest -q` → **105 passed**（15.4s）。
 - `python -m scripts.d6_offline_check` → 7 个页面全部 `[OK]`，断网聊天失败提示 7.9s 内可读。
 - 内容抽查：`data/scenarios.json` 6 条、`data/knowledge.json` 12 张卡、`tests/gold.jsonl` 20 条、`prompts/` 4 个文件。
-- `python scripts/check_content_claims.py` 5 处命中，逐条复核均为**误报**：`缩放 100%` 指浏览器缩放、`http://offline.invalid/v1` 是断网测试用的不可解析域名、README 里的 `share.streamlit.io` 是官方配置入口、"零风险"描述的是模拟环境而非效果承诺。不改文案。
+- `python scripts/check_content_claims.py` 共 22 处命中：3 处是 `docs/content_sources.md` 的官方来源链接（D7-B 新增，仅用于溯源）；其余 19 处为误报（浏览器缩放 100%、`http://offline.invalid/v1` 断网测试域名、README/交付说明中的部署与 GitHub 地址、"零风险"指模拟环境）。训练场景/对话本身没有真实账号或可点击链接；不改文案，报告 JSON 不入库。
 
 ## 复现提交包
 
@@ -70,8 +70,7 @@ python scripts/build_submission.py --ref v1.1 \
 
 `build_submission.py` 用 `git archive` 导出 tag 快照，因此包内**不含** `.git`、`.env`、`data/app.db`、`__pycache__`、`.venv`，也不含任何未提交改动。
 
-## 人工待办（3 项）
+## 剩余人工待办（2 项）
 
 1. 在赛事平台按"项目名_赛道_队长_日期"上传提交包，**至少提前 2 小时**；上传成功后截图回执。
-2. 用无痕窗口打开部署链接与提交包内 README，确认无需登录即可访问，截图留档。
-3. 把 `_release/` 下的 zip、`.sha256`、`RELEASE.txt` 各复制一份到网盘与队长 U 盘（本机已完成本地 + D 盘两份）。
+2. 把 `_release/` 下的 zip、`.sha256`、`RELEASE.txt` 各复制一份到网盘与队长 U 盘。当前本机 `_release` 已有 v1.1；`D:\yanzhaju\backup` 仍只有 v1.0，v1.1 需补复制；网盘/U 盘尚未上传。

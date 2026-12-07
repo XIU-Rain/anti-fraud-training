@@ -11,7 +11,7 @@
 - **复盘报告**：总分与四维评分（风险识别 30 / 安全应对 40 / 响应效率 20 / 场景完成 10）、风险等级、逐句证据高亮、3 条改进建议、再练一次。
 - **成长报告**：训练局数、平均分 / 最高分、四维雷达、薄弱场景、两条建议、趋势图、首局 vs 最新一局对比、CSV 导出。
 - **历史记录**：最近 5 次训练，一键跳回复盘。
-- **知识库 / 排行榜**：知识库等待内容同学补齐 data/knowledge.json 后自动展示（6 类骗局 × 12 张速记卡，支持搜索与类别筛选）；排行榜默认关闭，开启后只显示匿名昵称、最高分与最短用时。
+- **知识库 / 排行榜**：知识库内置 12 张速记卡，覆盖 6 类骗局，支持搜索与类别筛选；排行榜默认关闭，开启后只显示匿名昵称、最高分与最短用时。
 
 ## 目录结构
 
@@ -26,7 +26,8 @@ core/llm.py             LLM 调用（超时与重试）
 core/db.py              SQLite 数据访问
 data/scenarios.json     6 条场景（v2 格式，见 data/scenarios.schema.json）
 prompts/                角色与判定 Prompt
-scripts/                初始化、灌数据、LLM 冒烟脚本
+scripts/                初始化、备份、重置、出包与校验脚本
+docs/                   交付文档（content_changelog.md、content_sources.md、demo_sessions.csv 等）
 tests/                  单元测试与 20 条 gold 测试集
 ```
 
@@ -68,6 +69,26 @@ python -m pytest -q
 - 演示账号：?u=d3a000000001（昵称「游客-d3a000」，含 2 条已结束的训练记录）。
 - 一键重置：python scripts/reset_demo.py --yes，30 秒内恢复成固定的 2 条演示数据。
 - 5 步演示路径与兜底话术见 docs/demo_path.md。
+
+## 备份与恢复
+
+```powershell
+python scripts/backup_db.py                              # 备份到 backup/app_YYYYMMDD.db
+python scripts/backup_db.py --list                       # 查看已有备份
+python scripts/backup_db.py --restore backup/app_20261207.db
+```
+
+恢复前先停掉 `streamlit`，避免写入冲突；`--restore` 会先把当前库备份成 `backup/pre_restore_YYYYMMDD_HHMMSS.db`，再覆盖。
+
+不依赖脚本时，也可以手动恢复：
+
+```powershell
+Copy-Item data/app.db data/app.db.bak
+Copy-Item backup/app_20261207.db data/app.db
+Remove-Item data/app.db-wal, data/app.db-shm -ErrorAction SilentlyContinue
+```
+
+`data/app.db` 是本地/云端实例的 SQLite 库；Cloud 重启会重置，演示前用 `python scripts/reset_demo.py --yes` 恢复 2 条固定数据。仓库内的 `docs/demo_sessions.csv` 是这 2 条演示记录的离线留档（不含真实用户）。
 
 ## 维护
 

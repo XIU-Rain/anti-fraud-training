@@ -2,10 +2,10 @@
 # 验诈局项目依赖（Python 3.11+）
 # 安装：python -m pip install -r requirements.txt
 
-streamlit>=1.36
-openai>=1.40
-python-dotenv>=1.0
-plotly>=5.20
-pandas>=2.2
-pytest>=8.0
+streamlit==1.67.0
+openai==3.65.0
+python-dotenv==1.2.4
+plotly==7.2.0
+pandas==3.1.2
+pytest==9.2.0
 

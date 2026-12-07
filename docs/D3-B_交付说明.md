@@ -18,11 +18,10 @@
 |---|---|
 | `tests/validate_gold.py` | 20 条通过；10 safe / 5 danger / 5 boundary |
 | `tests/validate_scenarios.py` | Draft 2020-12 校验通过；6 场景、31 条证据 |
-| `scripts/test_llm.py --dry-run` | 6 场景全部阶段 Prompt 渲染通过；0 次 API 调用 |
-| `scripts/test_judge.py --dry-run` | gold 与 Judge Prompt 装配通过；0 次 API 调用 |
-| `pytest tests -q` | 22 passed |
+| `python scripts/test_judge_real.py --dry-run` | 20 条 gold 与 Judge Prompt 装配通过；0 次 API 调用 |
+| `python -m pytest -q` | 105 passed（2026-12-07 复核；D3 当日记录为 22 个测试） |
 
-这些结果只证明离线结构、契约和代码逻辑检查通过，不代表真实模型输出质量已经验收。
+这些结果只证明离线结构、契约和代码逻辑检查通过，不代表真实模型输出质量已经验收。标签口径与已知评分差异见 `docs/risk_taxonomy.md`；真实模型一致率、稳定性和延迟的验收方法见 `docs/calibration.md`。
 
 ## 真实模型测试状态
 
@@ -36,10 +35,10 @@
 
 ```powershell
 .\.venv\Scripts\python.exe scripts\test_llm.py
-.\.venv\Scripts\python.exe scripts\test_judge.py
+.\.venv\Scripts\python.exe scripts\test_judge_real.py
 ```
 
-Judge 的通过条件为完整 20 条、调用失败 0、标签集合完全一致率至少 80%。
+Judge 的通过条件为完整 20 条、调用失败 0、标签集合完全一致率至少 80%。三次重复、同对话评分波动、首轮 P95 的记录模板见 `docs/calibration.md`；未按该模板留记录，不得写“真实模型已通过”。
 
 ## 整合提醒
 

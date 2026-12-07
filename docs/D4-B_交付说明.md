@@ -56,6 +56,8 @@
 | `pytest tests -q` | **41 passed** |
 | `compileall` | 通过 |
 
+> 2026-12-07 复核：当前包内 `scripts/test_llm.py` 不支持 `--dry-run`（运行会真实调用），`scripts/test_judge_mock.py` 已不在包内；上表相关行是 D4 当日记录，不能按当前包复跑。当前离线校验以 `python -m pytest -q`（105 passed）和 `python scripts/test_judge_real.py --dry-run` 为准。
+
 ## 五、未完成 / 待确认（如实记录）
 
 - 真实模型测试未执行（六线连通/P95、20 条 gold 一致率）；沿用"不管 Key"决定，不伪造结果。
